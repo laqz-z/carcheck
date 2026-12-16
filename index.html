@@ -27,7 +27,8 @@ button.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
 .links a{font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--acc);text-decoration:none}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .part{border-top:1px solid var(--line);padding:10px 0}
-.verdict{font-size:20px;font-weight:700;border-radius:10px;padding:10px;text-align:center;margin-bottom:8px}
+.verdict{border-radius:10px;padding:10px;margin-bottom:8px}.verdict table{font-size:15px}.verdict td{border-color:#ffffff55}.verdict tr:first-child td{border:0}.verdict b{font-size:17px;white-space:nowrap}
+.lang{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}.lang button{padding:6px 12px;font-size:13px}
 .good{background:#1f9d55;color:#fff}.bad{background:#c73a3a;color:#fff}.wait{background:#c8901a;color:#fff}
 small,.mut{color:var(--mut)}
 details summary{cursor:pointer}
@@ -79,6 +80,40 @@ const PARTS=[
 ['airbag','Airbag',/airbag/i,'Airbag','poduszka powietrzna','zračna blazina'],
 ['emblem','Emblem',/emblem|schriftzug/i,'Emblem','emblemat','znak emblem']];
 
+// interface words: English -> [Russian, Slovenian]
+const D={
+'+ New car':['+ Новая машина','+ Nov avto'],'Import cars':['Импорт машин','Uvozi avte'],'New car':['Новая машина','Nov avto'],'ends':['до','do'],
+'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
+'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
+'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
+'Buy, damaged (estimate)':['Покупка битой (оценка)','Nakup poškodovanega (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
+'Profit':['Прибыль','Zaslužek'],'Total you spend':['Всего потратите','Skupaj porabite'],'enter below':['введите ниже','vpišite spodaj'],
+'parts':['детали','deli'],'paint':['покраска','barva'],'hidden damage reserve':['запас на скрытые повреждения','rezerva za skrite poškodbe'],'transport, papers, taxes':['перевозка, документы, налоги','prevoz, papirji, davki'],
+'Do not bid more than':['Не ставьте больше','Ne ponudite več kot'],'to keep this profit':['чтобы получить прибыль','za zaslužek'],'Minimum bid':['Минимальная ставка','Najnižja ponudba'],
+'The buy price is a guess (expert value minus expert repair). The real auction price is not known until it ends.':['Цена покупки — предположение (оценка эксперта минус ремонт). Настоящая цена аукциона станет известна только после его окончания.','Nakupna cena je ocena (vrednost izvedenca minus popravilo). Prava dražbena cena je znana šele po koncu dražbe.'],
+'Slovenia':['Словения','Slovenija'],'Germany':['Германия','Nemčija'],'sell':['продажа','prodaja'],'invest':['вложения','vložek'],
+'‹ Cars':['‹ Машины','‹ Avti'],'All details':['Все данные','Vsi podatki'],'Numbers':['Цифры','Številke'],'Make and model':['Марка и модель','Znamka in model'],
+'Short search name (e.g. Golf 7)':['Короткое название для поиска (напр. Golf 7)','Kratko ime za iskanje (npr. Golf 7)'],'Registration':['Первая регистрация','Prva registracija'],'Mileage':['Пробег','Prevoženi km'],
+'CarTV number':['Номер CarTV','Številka CarTV'],'Auction ends':['Конец аукциона','Konec dražbe'],'Expert value €':['Стоимость по эксперту €','Vrednost po izvedencu €'],'Expert repair €':['Ремонт по эксперту €','Popravilo po izvedencu €'],
+'Minimum bid €':['Минимальная ставка €','Najnižja ponudba €'],'Other costs €':['Прочие расходы €','Drugi stroški €'],'Buy price €':['Цена покупки €','Nakupna cena €'],'My paint and materials €':['Моя краска и материалы €','Moja barva in material €'],
+'Estimated parts € (until all priced)':['Детали примерно € (пока не все цены)','Ocena delov € (dokler niso vse cene)'],'Damage report':['Отчёт о повреждениях','Poročilo o škodi'],'Paste the damage report here':['Вставьте отчёт о повреждениях','Prilepite poročilo o škodi'],
+'Find damaged parts':['Найти повреждённые детали','Poišči poškodovane dele'],'Used parts':['Б/у детали','Rabljeni deli'],'Open a search, then type the price you found. 0 means you can repair the part.':['Откройте поиск и впишите найденную цену. 0 — деталь можно отремонтировать.','Odprite iskanje in vpišite ceno. 0 pomeni, da del lahko popravite.'],
+'Remove':['Убрать','Odstrani'],'Price €':['Цена €','Cena €'],'Part number (optional)':['Номер детали (необязательно)','Številka dela (neobvezno)'],'Other part':['Другая деталь','Drug del'],'Add':['Добавить','Dodaj'],
+'Sale price':['Цена продажи','Prodajna cena'],'What I can sell it for €':['За сколько продам €','Za koliko prodam €'],'Compare similar cars with the same year and mileage.':['Сравните похожие машины того же года и пробега.','Primerjajte podobne avte istega letnika in kilometrov.'],
+'Delete this car':['Удалить машину','Izbriši avto'],'Delete this car?':['Удалить эту машину?','Izbrišem ta avto?'],'No new parts found in the report.':['Новых деталей в отчёте не найдено.','V poročilu ni novih delov.'],'Import failed':['Ошибка импорта','Uvoz ni uspel'],
+'Photos':['Фото','Fotografije'],'Repair calculation, original German scans':['Калькуляция ремонта, оригинал на немецком','Kalkulacija popravila, izvirnik v nemščini'],'Close':['Закрыть','Zapri'],
+'Description':['Описание','Opis'],'Previous damage':['Прежние повреждения','Prejšnje poškodbe'],'Calculation summary':['Итог калькуляции','Povzetek kalkulacije'],'Equipment highlights':['Основное оснащение','Glavna oprema'],
+'Front door':['Передняя дверь','Sprednja vrata'],'Rear door':['Задняя дверь','Zadnja vrata'],'Front bumper':['Передний бампер','Sprednji odbijač'],'Rear bumper':['Задний бампер','Zadnji odbijač'],'Fender':['Крыло','Blatnik'],'Headlight':['Фара','Žaromet'],
+'Tail light':['Задний фонарь','Zadnja luč'],'Tailgate':['Крышка багажника','Prtljažna vrata'],'Mirror':['Зеркало','Ogledalo'],'Wheel rim':['Диск','Platišče'],'Wheel arch trim':['Накладка арки','Obroba blatnika'],'Crossmember':['Усилитель бампера','Nosilec odbijača'],'Parking sensor':['Парктроник','Parkirni senzor'],'Clips, holders, trim':['Крепления, клипсы, накладки','Sponke, nosilci, obrobe'],
+'Door':['Дверь','Vrata'],'Bonnet':['Капот','Pokrov motorja'],'Bumper crossmember':['Усилитель бампера','Nosilec odbijača'],'Grille':['Решётка','Maska'],'Radiator':['Радиатор','Hladilnik'],'Rear muffler':['Задний глушитель','Zadnji izpušni lonec'],'Windscreen':['Лобовое стекло','Vetrobransko steklo'],'Wheel / rim':['Колесо / диск','Kolo / platišče'],'Suspension arm':['Рычаг подвески','Roka vzmetenja'],'Airbag':['Подушка безопасности','Zračna blazina'],'Emblem':['Эмблема','Emblem'],
+'Engine type':['Тип двигателя','Vrsta motorja'],'Displacement':['Объём','Prostornina'],'Power':['Мощность','Moč'],'First registration':['Первая регистрация','Prva registracija'],'Colour':['Цвет','Barva'],'TÜV (inspection)':['Техосмотр','Tehnični pregled'],'VIN (masked)':['VIN (скрыт)','VIN (zakrit)'],'Registered in':['Зарегистрирована в','Registriran v'],'Location':['Место','Lokacija'],'VAT deductible':['НДС к вычету','Odbitni DDV'],'Expert repair cost':['Стоимость ремонта по эксперту','Strošek popravila po izvedencu'],'Labour':['Работа','Delo'],'Paintwork':['Покраска','Ličenje'],'Parts':['Детали','Deli'],'Other repair costs':['Прочее по ремонту','Drugi stroški popravila'],'Expert value':['Стоимость по эксперту','Vrednost po izvedencu'],'Listed':['Выставлена','Objavljeno'],'Doors':['Дверей','Vrat'],'Emission standard':['Эконорма','Emisijski standard'],
+'petrol':['бензин','bencin'],'Germany ':['Германия','Nemčija'],'Portugal':['Португалия','Portugalska'],'not specified':['не указано','ni navedeno'],
+'White + black':['Белый + чёрный','Bela + črna'],'Mythos black metallic':['Чёрный металлик','Črna kovinska'],'Vesuvio black':['Чёрный','Črna'],'Black pearl':['Чёрный перламутр','Črna biserna'],'Silver Leaf Metallic':['Серебристый металлик','Srebrna kovinska'],'Gun metallic':['Тёмно-серый металлик','Temno siva kovinska'],'Misano red pearl':['Красный перламутр','Rdeča biserna']};
+const lang=()=>S.set.lang||'en';
+const T=s=>lang()==='en'?s:(D[s]?.[lang()==='ru'?0:1]??s);
+const L=c=>c.i18n?.[lang()]||{};
+const langBar=()=>`<div class="lang">${[['en','English'],['ru','Русский'],['sl','Slovensko']].map(([k,v])=>`<button data-a="lang" data-l="${k}" class="${lang()===k?'':'alt'}">${v}</button>`).join('')}</div>`;
+
 const enc=encodeURIComponent;
 const partLinks=(p,car)=>{
   const model=car.search||car.title, q=i=>enc(p.oem||`${p.q?p.q[i]:p.name} ${model}`);
@@ -108,67 +143,72 @@ function make(c){
   return car;
 }
 function calc(c){
-  const missing=c.parts.filter(p=>p.price==='').length, parts=c.parts.reduce((s,p)=>s+n(p.price),0);
-  const reserve=n(c.value)*S.set.reserve/100;
-  const used=missing||!c.parts.length?Math.max(parts,n(c.est)):parts, guess=used>parts;
-  const max=n(c.sale)-used-n(c.paint)-reserve-n(c.other||S.set.other)-n(S.set.profit);
-  let cls='wait',text;
-  if(!n(c.sale))text='Add a sale price';
-  else if(max<=0||(n(c.minBid)&&max<n(c.minBid))){cls='bad';text=max>0?`SKIP: max ${eur(max)} is under the minimum bid`:'SKIP: not worth it'}
-  else if(n(c.expect)&&max<n(c.expect)){text=`RISKY: only up to ${eur(max)}, may sell near ${eur(n(c.expect))}`}
-  else if(missing&&!n(c.est)){text=`Up to ${eur(max)}, but ${missing} part price${missing>1?'s':''} missing`}
-  else{cls='good';text=`WORTH IT up to ${eur(max)}${guess?' (parts estimated)':''}`}
-  return {parts:used,reserve,max,cls,text,other:n(c.other||S.set.other)};
+  const missing=c.parts.filter(p=>p.price==='').length, listed=c.parts.reduce((s,p)=>s+n(p.price),0);
+  const parts=missing||!c.parts.length?Math.max(listed,n(c.est)):listed;
+  const reserve=n(c.value)*S.set.reserve/100, other=n(c.other||S.set.other), paint=n(c.paint);
+  const invest=parts+paint+reserve+other, buy=n(c.expect)||n(c.minBid), sale=n(c.sale);
+  const max=sale-invest-n(S.set.profit), profit=sale&&buy?sale-invest-buy:null;
+  const cls=profit===null?'wait':profit>=n(S.set.profit)?'good':profit>0?'wait':'bad';
+  return {parts,paint,reserve,other,invest,buy,sale,max,profit,cls};
 }
+const money=v=>(v<0?'−':'')+eur(Math.abs(v));
+const headline=r=>`<div class="verdict ${r.cls}"><table>
+<tr><td>${T('Buy, damaged (estimate)')}</td><td><b>${r.buy?eur(r.buy):T('enter below')}</b></td></tr>
+<tr><td>${T('You invest')}</td><td><b>${eur(r.invest)}</b></td></tr>
+<tr><td>${T('Usual selling price')}</td><td><b>${r.sale?eur(r.sale):T('enter below')}</b></td></tr>
+${r.profit===null?'':`<tr><td>${T('Profit')}</td><td><b>${money(r.profit)}</b></td></tr>`}</table></div>`;
 
 let open=null;
 const app=document.getElementById('app');
-const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${label}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve|est|expect/.test(k)?'inputmode="numeric"':''}></div>`;
+const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${T(label)}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve|est|expect/.test(k)?'inputmode="numeric"':''}></div>`;
 
 function list(){
   open=null;
-  app.innerHTML=`<h1>CarCheck</h1>
-  <div class="card row"><button data-a="new">+ New car</button><label class="file" style="color:#fff;font-size:15px">Import cars<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
-  ${S.cars.map((c,i)=>{const r=calc(c);return `<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||'New car')}</h2><div class="mut">${esc([c.nr,c.reg,c.km,c.ends&&'ends '+c.ends].filter(Boolean).join(' · '))}</div><div class="verdict ${r.cls}" style="font-size:15px;margin:8px 0 0">${r.text}</div></div>`}).join('')||'<p class="mut">No cars yet. Add one, or import the file saved by the PC scanner.</p>'}
-  <details class="card"><summary>My costs and profit</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
+  document.documentElement.lang=lang();
+  app.innerHTML=`${langBar()}<h1>CarCheck</h1>
+  <div class="card row"><button data-a="new">${T('+ New car')}</button><label class="file" style="color:#fff;font-size:15px">${T('Import cars')}<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
+  ${S.cars.map((c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c))}</div>`).join('')||`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`}
+  <details class="card"><summary>${T('My costs and profit')}</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
   S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
   imp.onchange=async e=>{
     try{
       const d=JSON.parse(await e.target.files[0].text());
       for(const c of (Array.isArray(d)?d:d.cars)){const i=S.cars.findIndex(x=>x.nr&&x.nr===c.nr);const {photos,docs,...info}=c;if(photos||docs)await putImg(info.nr,{photos:photos||[],docs:docs||[]});const car=make(info);i<0?S.cars.push(car):S.cars[i]=car}
       save();list();
-    }catch(err){alert('Import failed: '+(err?.message||err))}
+    }catch(err){alert(T('Import failed')+': '+(err?.message||err))}
   };
 }
 const compare=c=>{
   if(!c.de)return '';
-  const row=(name,m)=>{const r=calc({...c,sale:m.sale,other:m.other}),be=r.max+n(S.set.profit);
-    return `<tr><td><b>${name}</b><br><small>sell ${eur(n(m.sale))}, costs ${eur(r.other)}</small></td><td>max bid <b>${eur(Math.max(0,r.max))}</b><br><small>profit ${eur(be-n(c.expect))}</small></td></tr>`};
-  return `<table style="margin-top:8px">${row('Slovenia',{sale:c.sale,other:c.other})}${row('Germany',c.de)}</table><small>Profit assumes you win at ${eur(n(c.expect))}.</small>`;
+  const row=(name,m)=>{const r=calc({...c,sale:m.sale,other:m.other});
+    return `<tr><td><b>${T(name)}</b><br><small>${T('sell')} ${eur(r.sale)} · ${T('invest')} ${eur(r.invest)}</small></td><td>${T('Profit')} <b>${r.profit===null?'—':money(r.profit)}</b></td></tr>`};
+  return `<table style="margin-top:10px">${row('Slovenia',{sale:c.sale,other:c.other})}${row('Germany',c.de)}</table>`;
 };
-const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(r.other)} − profit ${eur(n(S.set.profit))}</div>${n(c.sale)?`<table style="margin-top:8px"><tr><td>Break-even bid (no profit)</td><td><b>${eur(r.max+n(S.set.profit))}</b></td></tr>${n(c.expect)?`<tr><td>Profit if you win at ${eur(n(c.expect))}<br><small>expert value minus expert repair, a rough guess of the auction price</small></td><td><b>${eur(r.max+n(S.set.profit)-n(c.expect))}</b></td></tr>`:''}</table>`:''}${compare(c)}`};
+const verdictHtml=c=>{const r=calc(c);return `${headline(r)}<div class="mut">${T('You invest')}: ${T('parts')} ${eur(r.parts)} + ${T('paint')} ${eur(r.paint)} + ${T('hidden damage reserve')} ${eur(r.reserve)} + ${T('transport, papers, taxes')} ${eur(r.other)}</div>
+<table style="margin-top:8px">${r.buy?`<tr><td>${T('Total you spend')}</td><td><b>${eur(r.buy+r.invest)}</b></td></tr>`:''}${r.sale?`<tr><td>${T('Do not bid more than')}<br><small>${T('to keep this profit')}: ${eur(n(S.set.profit))}</small></td><td><b>${eur(Math.max(0,r.max))}</b></td></tr>`:''}${n(c.minBid)?`<tr><td>${T('Minimum bid')}</td><td>${eur(n(c.minBid))}</td></tr>`:''}</table>${compare(c)}<p><small>${T('The buy price is a guess (expert value minus expert repair). The real auction price is not known until it ends.')}</small></p>`};
 
 function show(i){
-  open=i;const c=S.cars[i];
-  app.innerHTML=`<p><button class="alt" data-a="back">‹ Cars</button></p>
+  open=i;const c=S.cars[i],l=L(c);
+  app.innerHTML=`${langBar()}<p><button class="alt" data-a="back">${T('‹ Cars')}</button></p>
+  <h2>${esc(c.title||T('New car'))}</h2>
   <div class="card" id="verdict">${verdictHtml(c)}</div>
   <div class="card" id="media" hidden></div>
-  ${(c.details||[]).length?`<div class="card"><h2>All details</h2><table>${c.details.map(([a,b])=>`<tr><td class="mut">${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>`:''}
-  ${(c.texts||[]).map(([a,b],k)=>`<details class="card" ${k?'':'open'}><summary><b>${esc(a)}</b></summary><pre>${esc(b)}</pre></details>`).join('')}
-  <div class="card"><h2>Numbers</h2><div class="grid">
+  ${(c.details||[]).length?`<div class="card"><h2>${T('All details')}</h2><table>${c.details.map(([a,b])=>`<tr><td class="mut">${esc(T(a))}</td><td>${esc(T(b==='Germany'?'Germany ':b))}</td></tr>`).join('')}</table></div>`:''}
+  ${(c.texts||[]).map(([a,b],k)=>`<details class="card" ${k?'':'open'}><summary><b>${esc(T(a))}</b></summary><pre>${esc(l.texts?.[k]??b)}</pre></details>`).join('')}
+  <div class="card"><h2>${T('Numbers')}</h2><div class="grid">
   ${field('title','Make and model',c.title,'wide')}${field('search','Short search name (e.g. Golf 7)',c.search,'wide')}
   ${field('reg','Registration',c.reg)}${field('km','Mileage',c.km)}${field('nr','CarTV number',c.nr)}${field('ends','Auction ends',c.ends)}
-  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('other','Other costs €',c.other||S.set.other)}${field('expect','Likely auction price €',c.expect||'')}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
-  </div>${c.note?`<pre>${esc(c.note)}</pre>`:''}</div>
-  <div class="card"><h2>Damage report</h2><textarea data-k="report" rows="5" placeholder="Paste the damage report here">${esc(c.report)}</textarea>
-  <p><button data-a="detect">Find damaged parts</button></p></div>
-  <div class="card"><h2>Used parts</h2><small>Open a search, then type the price you found. 0 means you can repair the part.</small>
-  ${c.parts.map((p,j)=>`<div class="part" data-j="${j}"><div class="row"><b>${esc(p.name)}</b><button class="alt" data-a="del">Remove</button></div>
-  <div class="grid"><div><label>Price €</label><input data-p="price" inputmode="numeric" value="${esc(p.price)}"></div><div><label>Part number (optional)</label><input data-p="oem" value="${esc(p.oem)}"></div></div>
+  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('other','Other costs €',c.other||S.set.other)}${field('expect','Buy price €',c.expect||'')}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
+  </div>${c.note?`<pre>${esc(l.note??c.note)}</pre>`:''}</div>
+  <div class="card"><h2>${T('Damage report')}</h2><textarea data-k="report" rows="5" ${l.report?'readonly':''} placeholder="${T('Paste the damage report here')}">${esc(l.report??c.report)}</textarea>
+  ${l.report?'':`<p><button data-a="detect">${T('Find damaged parts')}</button></p>`}</div>
+  <div class="card"><h2>${T('Used parts')}</h2><small>${T('Open a search, then type the price you found. 0 means you can repair the part.')}</small>
+  ${c.parts.map((p,j)=>`<div class="part" data-j="${j}"><div class="row"><b>${esc(T(p.name))}</b><button class="alt" data-a="del">${T('Remove')}</button></div>
+  <div class="grid"><div><label>${T('Price €')}</label><input data-p="price" inputmode="numeric" value="${esc(p.price)}"></div><div><label>${T('Part number (optional)')}</label><input data-p="oem" value="${esc(p.oem)}"></div></div>
   ${linkHtml(partLinks(p,c))}</div>`).join('')}
-  <div class="part row"><input id="extra" placeholder="Other part"><button data-a="add">Add</button></div></div>
-  <div class="card"><h2>Sale price</h2>${field('sale','What I can sell it for €',c.sale)}<small>Compare similar cars with the same year and mileage.</small>${linkHtml(saleLinks(c))}</div>
-  <p><button class="alt" data-a="remove">Delete this car</button></p>`;
+  <div class="part row"><input id="extra" placeholder="${T('Other part')}"><button data-a="add">${T('Add')}</button></div></div>
+  <div class="card"><h2>${T('Sale price')}</h2>${field('sale','What I can sell it for €',c.sale)}<small>${T('Compare similar cars with the same year and mileage.')}</small>${linkHtml(saleLinks(c))}</div>
+  <p><button class="alt" data-a="remove">${T('Delete this car')}</button></p>`;
   media(c);scrollTo(0,0);
 }
 let shots=[];
@@ -177,7 +217,7 @@ async function media(c){
   if(!m||!el||S.cars[open]!==c)return;
   shots=[...m.photos,...m.docs];
   const grid=(a,from)=>`<div class="photos">${a.map((u,i)=>`<img src="${u.startsWith('data:image/')?esc(u):''}" data-a="zoom" data-i="${from+i}" loading="lazy" alt="">`).join('')}</div>`;
-  el.innerHTML=`<h2>Photos (${m.photos.length})</h2>${grid(m.photos,0)}${m.docs.length?`<h2 style="margin-top:14px">Repair calculation, original German scans (${m.docs.length})</h2>${grid(m.docs,m.photos.length)}`:''}`;
+  el.innerHTML=`<h2>${T('Photos')} (${m.photos.length})</h2>${grid(m.photos,0)}${m.docs.length?`<h2 style="margin-top:14px">${T('Repair calculation, original German scans')} (${m.docs.length})</h2>${grid(m.docs,m.photos.length)}`:''}`;
   el.hidden=false;
 }
 function view(i){
@@ -186,19 +226,20 @@ function view(i){
   const v=document.body.appendChild(document.createElement('div'));v.id='view';
   const img=v.appendChild(document.createElement('img'));img.src=shots[i];img.onclick=()=>img.classList.toggle('big');
   const bar=v.appendChild(document.createElement('div'));
-  for(const [t,to] of [['‹',i-1],[`Close ${i+1}/${shots.length}`,-1],['›',i+1]]){const b=bar.appendChild(document.createElement('button'));b.textContent=t;b.onclick=()=>view(to)}
+  for(const [t,to] of [['‹',i-1],[`${T('Close')} ${i+1}/${shots.length}`,-1],['›',i+1]]){const b=bar.appendChild(document.createElement('button'));b.textContent=t;b.onclick=()=>view(to)}
 }
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,c=S.cars[open],j=+b.closest('[data-j]')?.dataset.j;
-  if(a==='new'){S.cars.unshift(make({}));save();show(0)}
+  if(a==='lang'){S.set.lang=b.dataset.l;save();open===null?list():show(open)}
+  else if(a==='new'){S.cars.unshift(make({}));save();show(0)}
   else if(a==='open')show(+b.dataset.i);
   else if(a==='zoom')view(+b.dataset.i);
   else if(a==='back')list();
-  else if(a==='detect'){const have=new Set(c.parts.map(p=>p.id));const found=detect(c.report).filter(p=>!have.has(p.id));c.parts.push(...found);save();show(open);if(!found.length)alert('No new parts found in the report.')}
+  else if(a==='detect'){const have=new Set(c.parts.map(p=>p.id));const found=detect(c.report).filter(p=>!have.has(p.id));c.parts.push(...found);save();show(open);if(!found.length)alert(T('No new parts found in the report.'))}
   else if(a==='add'){const v=extra.value.trim();if(v){c.parts.push({id:'x'+Date.now(),name:v,price:'',oem:''});save();show(open)}}
   else if(a==='del'){c.parts.splice(j,1);save();show(open)}
-  else if(a==='remove'&&confirm('Delete this car?')){if(c.nr)delImg(c.nr);S.cars.splice(open,1);save();list()}
+  else if(a==='remove'&&confirm(T('Delete this car?'))){if(c.nr)delImg(c.nr);S.cars.splice(open,1);save();list()}
 });
 app.addEventListener('input',e=>{
   const t=e.target;
