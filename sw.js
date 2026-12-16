@@ -1,5 +1,5 @@
 // Network first, so updates show up; cache only as an offline fallback.
-const C = 'carcheck-v1';
+const C = 'carcheck-v2';
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
   e.respondWith(fetch(e.request).then(r => {

@@ -31,6 +31,15 @@ button.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
 .good{background:#1f9d55;color:#fff}.bad{background:#c73a3a;color:#fff}.wait{background:#c8901a;color:#fff}
 small,.mut{color:var(--mut)}
 details summary{cursor:pointer}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:8px}
+.photos img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.cover{width:100%;border-radius:8px;margin-bottom:8px}
+#view{position:fixed;inset:0;background:#000;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch}
+#view img{width:100%;display:block;margin:auto}
+#view img.big{width:250%}
+#view div{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;justify-content:center;gap:10px}
+pre{white-space:pre-wrap;font:14px/1.45 -apple-system,system-ui,sans-serif;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-top:1px solid var(--line);padding:6px 0;vertical-align:top}td+td{text-align:right}
 </style>
 </head>
 <body>
@@ -41,6 +50,9 @@ const DEF={other:600,profit:2000,reserve:5};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{cars:[],set:{...DEF}};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const db=new Promise((ok,no)=>{const r=indexedDB.open('carcheck',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const idb=async(mode,fn)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('img',mode),q=fn(t.objectStore('img'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const putImg=(k,v)=>idb('readwrite',s=>s.put(v,k)), getImg=k=>idb('readonly',s=>s.get(k)), delImg=k=>idb('readwrite',s=>s.delete(k));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>Number(String(v??'').replace(/[^\d]/g,''))||0;
 const eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
@@ -98,13 +110,14 @@ function make(c){
 function calc(c){
   const missing=c.parts.filter(p=>p.price==='').length, parts=c.parts.reduce((s,p)=>s+n(p.price),0);
   const reserve=n(c.value)*S.set.reserve/100;
-  const max=n(c.sale)-parts-n(c.paint)-reserve-n(S.set.other)-n(S.set.profit);
+  const used=missing||!c.parts.length?Math.max(parts,n(c.est)):parts, guess=used>parts;
+  const max=n(c.sale)-used-n(c.paint)-reserve-n(S.set.other)-n(S.set.profit);
   let cls='wait',text;
   if(!n(c.sale))text='Add a sale price';
   else if(max<=0||(n(c.minBid)&&max<n(c.minBid))){cls='bad';text=max>0?`SKIP: max ${eur(max)} is under the minimum bid`:'SKIP: not worth it'}
-  else if(missing){text=`Up to ${eur(max)}, but ${missing} part price${missing>1?'s':''} missing`}
-  else{cls='good';text=`WORTH IT up to ${eur(max)}`}
-  return {parts,reserve,max,cls,text};
+  else if(missing&&!n(c.est)){text=`Up to ${eur(max)}, but ${missing} part price${missing>1?'s':''} missing`}
+  else{cls='good';text=`WORTH IT up to ${eur(max)}${guess?' (parts estimated)':''}`}
+  return {parts:used,reserve,max,cls,text};
 }
 
 let open=null;
@@ -115,14 +128,15 @@ function list(){
   open=null;
   app.innerHTML=`<h1>CarCheck</h1>
   <div class="card row"><button data-a="new">+ New car</button><label class="file" style="color:#fff;font-size:15px">Import cars<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
-  ${S.cars.map((c,i)=>{const r=calc(c);return `<div class="card" data-a="open" data-i="${i}"><h2>${esc(c.title||'New car')}</h2><div class="mut">${esc([c.nr,c.reg,c.km,c.ends&&'ends '+c.ends].filter(Boolean).join(' · '))}</div><div class="verdict ${r.cls}" style="font-size:15px;margin:8px 0 0">${r.text}</div></div>`}).join('')||'<p class="mut">No cars yet. Add one, or import the file saved by the PC scanner.</p>'}
+  ${S.cars.map((c,i)=>{const r=calc(c);return `<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||'New car')}</h2><div class="mut">${esc([c.nr,c.reg,c.km,c.ends&&'ends '+c.ends].filter(Boolean).join(' · '))}</div><div class="verdict ${r.cls}" style="font-size:15px;margin:8px 0 0">${r.text}</div></div>`}).join('')||'<p class="mut">No cars yet. Add one, or import the file saved by the PC scanner.</p>'}
   <details class="card"><summary>My costs and profit</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
+  S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
   imp.onchange=async e=>{
     try{
       const d=JSON.parse(await e.target.files[0].text());
-      for(const c of (Array.isArray(d)?d:d.cars)){const i=S.cars.findIndex(x=>x.nr&&x.nr===c.nr);const car=make(c);i<0?S.cars.push(car):S.cars[i]=car}
+      for(const c of (Array.isArray(d)?d:d.cars)){const i=S.cars.findIndex(x=>x.nr&&x.nr===c.nr);const {photos,docs,...info}=c;if(photos||docs)await putImg(info.nr,{photos:photos||[],docs:docs||[]});const car=make(info);i<0?S.cars.push(car):S.cars[i]=car}
       save();list();
-    }catch(err){alert('That file could not be read.')}
+    }catch(err){alert('Import failed: '+(err?.message||err))}
   };
 }
 const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(n(S.set.other))} − profit ${eur(n(S.set.profit))}</div>`};
@@ -131,10 +145,13 @@ function show(i){
   open=i;const c=S.cars[i];
   app.innerHTML=`<p><button class="alt" data-a="back">‹ Cars</button></p>
   <div class="card" id="verdict">${verdictHtml(c)}</div>
-  <div class="card"><h2>Car</h2><div class="grid">
+  <div class="card" id="media" hidden></div>
+  ${(c.details||[]).length?`<div class="card"><h2>All details</h2><table>${c.details.map(([a,b])=>`<tr><td class="mut">${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table></div>`:''}
+  ${(c.texts||[]).map(([a,b],k)=>`<details class="card" ${k?'':'open'}><summary><b>${esc(a)}</b></summary><pre>${esc(b)}</pre></details>`).join('')}
+  <div class="card"><h2>Numbers</h2><div class="grid">
   ${field('title','Make and model',c.title,'wide')}${field('search','Short search name (e.g. Golf 7)',c.search,'wide')}
   ${field('reg','Registration',c.reg)}${field('km','Mileage',c.km)}${field('nr','CarTV number',c.nr)}${field('ends','Auction ends',c.ends)}
-  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('paint','My paint and materials €',c.paint)}
+  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
   </div>${c.note?`<p>${esc(c.note)}</p>`:''}</div>
   <div class="card"><h2>Damage report</h2><textarea data-k="report" rows="5" placeholder="Paste the German damage report here">${esc(c.report)}</textarea>
   <p><button data-a="detect">Find damaged parts</button></p></div>
@@ -145,17 +162,36 @@ function show(i){
   <div class="part row"><input id="extra" placeholder="Other part"><button data-a="add">Add</button></div></div>
   <div class="card"><h2>Sale price</h2>${field('sale','What I can sell it for €',c.sale)}<small>Compare similar cars with the same year and mileage.</small>${linkHtml(saleLinks(c))}</div>
   <p><button class="alt" data-a="remove">Delete this car</button></p>`;
+  media(c);scrollTo(0,0);
+}
+let shots=[];
+async function media(c){
+  const m=c.nr&&await getImg(c.nr), el=document.getElementById('media');
+  if(!m||!el||S.cars[open]!==c)return;
+  shots=[...m.photos,...m.docs];
+  const grid=(a,from)=>`<div class="photos">${a.map((u,i)=>`<img src="${u.startsWith('data:image/')?esc(u):''}" data-a="zoom" data-i="${from+i}" loading="lazy" alt="">`).join('')}</div>`;
+  el.innerHTML=`<h2>Photos (${m.photos.length})</h2>${grid(m.photos,0)}${m.docs.length?`<h2 style="margin-top:14px">Repair calculation (${m.docs.length} pages)</h2>${grid(m.docs,m.photos.length)}`:''}`;
+  el.hidden=false;
+}
+function view(i){
+  document.getElementById('view')?.remove();
+  if(i<0||i>=shots.length)return;
+  const v=document.body.appendChild(document.createElement('div'));v.id='view';
+  const img=v.appendChild(document.createElement('img'));img.src=shots[i];img.onclick=()=>img.classList.toggle('big');
+  const bar=v.appendChild(document.createElement('div'));
+  for(const [t,to] of [['‹',i-1],[`Close ${i+1}/${shots.length}`,-1],['›',i+1]]){const b=bar.appendChild(document.createElement('button'));b.textContent=t;b.onclick=()=>view(to)}
 }
 app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,c=S.cars[open],j=+b.closest('[data-j]')?.dataset.j;
   if(a==='new'){S.cars.unshift(make({}));save();show(0)}
   else if(a==='open')show(+b.dataset.i);
+  else if(a==='zoom')view(+b.dataset.i);
   else if(a==='back')list();
   else if(a==='detect'){const have=new Set(c.parts.map(p=>p.id));const found=detect(c.report).filter(p=>!have.has(p.id));c.parts.push(...found);save();show(open);if(!found.length)alert('No new parts found in the report.')}
   else if(a==='add'){const v=extra.value.trim();if(v){c.parts.push({id:'x'+Date.now(),name:v,price:'',oem:''});save();show(open)}}
   else if(a==='del'){c.parts.splice(j,1);save();show(open)}
-  else if(a==='remove'&&confirm('Delete this car?')){S.cars.splice(open,1);save();list()}
+  else if(a==='remove'&&confirm('Delete this car?')){if(c.nr)delImg(c.nr);S.cars.splice(open,1);save();list()}
 });
 app.addEventListener('input',e=>{
   const t=e.target;
@@ -168,7 +204,7 @@ app.addEventListener('input',e=>{
   save();document.getElementById('verdict').innerHTML=verdictHtml(c);
 });
 // refresh search links once a name or part number is finished
-app.addEventListener('change',e=>{if(open!==null&&['title','search'].includes(e.target.dataset.k)||e.target.dataset.p==='oem'){const y=scrollY;show(open);scrollTo(0,y)}});
+app.addEventListener('change',e=>{if(open!==null&&['title','search'].includes(e.target.dataset.k)||e.target.dataset.p==='oem'){const y=scrollY;show(open);setTimeout(()=>scrollTo(0,y),50)}});
 list();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script>
