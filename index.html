@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CarCheck">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>CarCheck</title>
+<style>
+:root{color-scheme:light dark;--bg:#f2f3f5;--card:#fff;--fg:#111418;--mut:#6b7280;--line:#dde0e4;--acc:#0a66ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f12;--card:#181b20;--fg:#eef0f3;--mut:#9aa1ac;--line:#2b2f36;--acc:#5b9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 24px)}
+main{max-width:640px;margin:auto}
+h1{font-size:24px;margin:14px 0}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut)}
+input,textarea,select{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wide{grid-column:1/-1}
+button,.file{font-size:15px;padding:10px 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer;display:inline-block}
+button.alt{background:transparent;color:var(--acc);border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.links a{font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--acc);text-decoration:none}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.part{border-top:1px solid var(--line);padding:10px 0}
+.verdict{font-size:20px;font-weight:700;border-radius:10px;padding:10px;text-align:center;margin-bottom:8px}
+.good{background:#1f9d55;color:#fff}.bad{background:#c73a3a;color:#fff}.wait{background:#c8901a;color:#fff}
+small,.mut{color:var(--mut)}
+details summary{cursor:pointer}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='carcheck';
+const DEF={other:600,profit:2000,reserve:5};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{cars:[],set:{...DEF}};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>Number(String(v??'').replace(/[^\d]/g,''))||0;
+const eur=v=>Math.round(v).toLocaleString('de-DE')+' €';
+
+// [id, label, German report pattern, de, pl, sl]
+const PARTS=[
+['bumperR','Rear bumper',/sto(ß|ss)(fänger|stange)[^\n]{0,30}hinten|hintere[nr]? sto(ß|ss)/i,'Stoßstange hinten','zderzak tył','zadnji odbijač'],
+['bumperF','Front bumper',/sto(ß|ss)(fänger|stange)[^\n]{0,30}vorn|vordere[nr]? sto(ß|ss)/i,'Stoßstange vorne','zderzak przód','sprednji odbijač'],
+['tailgate','Tailgate',/heckklappe(?!nblende)|hecktür/i,'Heckklappe','klapa tył','prtljažna vrata'],
+['bonnet','Bonnet',/motorhaube/i,'Motorhaube','maska silnika','pokrov motorja'],
+['fender','Fender',/kotflügel/i,'Kotflügel','błotnik','blatnik'],
+['door','Door',/(vorder|hinter)?tür(außenblech|\b)/i,'Tür','drzwi','vrata'],
+['headlight','Headlight',/scheinwerfer(?!reinigung)/i,'Scheinwerfer','reflektor przód','sprednji žaromet'],
+['taillight','Tail light',/(rück|heck|schluss)leuchte/i,'Rückleuchte','lampa tył','zadnja luč'],
+['mirror','Mirror',/spiegel/i,'Außenspiegel','lusterko','ogledalo'],
+['sensor','Parking sensor',/einparkhilfe|parksensor/i,'Parksensor PDC','czujnik parkowania','parkirni senzor'],
+['crossbar','Bumper crossmember',/querträger|pralldämpfer/i,'Aufprallträger','belka zderzaka','nosilec odbijača'],
+['grille','Grille',/gitter|kühlergrill/i,'Kühlergrill','atrapa grill','maska grill'],
+['radiator','Radiator',/kühler(?!grill)/i,'Kühler','chłodnica','hladilnik'],
+['exhaust','Rear muffler',/schalldämpfer/i,'Endschalldämpfer','tłumik końcowy','zadnji izpušni lonec'],
+['windscreen','Windscreen',/windschutzscheibe|frontscheibe/i,'Windschutzscheibe','szyba czołowa','vetrobransko steklo'],
+['wheel','Wheel / rim',/felge/i,'Felge','felga','platišče'],
+['suspension','Suspension arm',/querlenker|federbein|radträger/i,'Querlenker','wahacz','vzmetenje roka'],
+['airbag','Airbag',/airbag/i,'Airbag','poduszka powietrzna','zračna blazina'],
+['emblem','Emblem',/emblem|schriftzug/i,'Emblem','emblemat','znak emblem']];
+
+const enc=encodeURIComponent;
+const partLinks=(p,car)=>{
+  const model=car.search||car.title, q=i=>enc(p.oem||`${p.q?p.q[i]:p.name} ${model}`);
+  const olx=enc((p.oem||`${p.q?p.q[1]:p.name} ${model}`).replace(/\s+/g,'-'));
+  return [['Allegro',`https://allegro.pl/listing?string=${q(1)}`],['OLX',`https://www.olx.pl/motoryzacja/q-${olx}/`],
+  ['Bolha',`https://www.bolha.com/search/?keywords=${q(2)}`],['FB Market',`https://www.facebook.com/marketplace/search/?query=${q(2)}`],
+  ['eBay.de',`https://www.ebay.de/sch/i.html?_nkw=${q(0)}&LH_ItemCondition=3000`],
+  ['Kleinanzeigen',`https://www.kleinanzeigen.de/s-suchanfrage.html?keywords=${q(0)}`],
+  ['Ovoko',`https://ovoko.de/suche?q=${q(0)}`]];
+};
+const saleLinks=car=>{
+  const t=car.search||car.title, q=enc(t), y=n(String(car.reg).slice(-4));
+  return [['avto.net',`https://www.google.com/search?q=${enc('site:avto.net '+t+' '+(y||''))}`],
+  ['Bolha',`https://www.bolha.com/search/?keywords=${q}`],
+  ['FB Market',`https://www.facebook.com/marketplace/search/?query=${q}`],
+  ['mobile.de',`https://www.google.com/search?q=${enc('site:mobile.de '+t+' '+(y||''))}`],
+  ['AutoScout24',`https://www.google.com/search?q=${enc('site:autoscout24.de '+t+' '+(y||''))}`],
+  ['Allegro',`https://allegro.pl/listing?string=${q}`],['OLX',`https://www.olx.pl/motoryzacja/samochody/q-${enc(t.replace(/\s+/g,'-'))}/`]];
+};
+const linkHtml=l=>`<div class="links">${l.map(([a,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${a}</a>`).join('')}</div>`;
+
+function detect(text){return PARTS.filter(p=>p[2].test(text||'')).map(p=>({id:p[0],name:p[1],q:p.slice(3),price:'',oem:''}))}
+function make(c){
+  const car={uid:Date.now()+Math.random(),title:'',search:'',nr:'',reg:'',km:'',value:'',repair:'',minBid:'',ends:'',sale:'',paint:'',report:'',note:'',...c};
+  car.uid=Date.now()+Math.random();
+  if(!Array.isArray(car.parts))car.parts=detect(car.report);
+  return car;
+}
+function calc(c){
+  const missing=c.parts.filter(p=>p.price==='').length, parts=c.parts.reduce((s,p)=>s+n(p.price),0);
+  const reserve=n(c.value)*S.set.reserve/100;
+  const max=n(c.sale)-parts-n(c.paint)-reserve-n(S.set.other)-n(S.set.profit);
+  let cls='wait',text;
+  if(!n(c.sale))text='Add a sale price';
+  else if(max<=0||(n(c.minBid)&&max<n(c.minBid))){cls='bad';text=max>0?`SKIP: max ${eur(max)} is under the minimum bid`:'SKIP: not worth it'}
+  else if(missing){text=`Up to ${eur(max)}, but ${missing} part price${missing>1?'s':''} missing`}
+  else{cls='good';text=`WORTH IT up to ${eur(max)}`}
+  return {parts,reserve,max,cls,text};
+}
+
+let open=null;
+const app=document.getElementById('app');
+const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${label}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve/.test(k)?'inputmode="numeric"':''}></div>`;
+
+function list(){
+  open=null;
+  app.innerHTML=`<h1>CarCheck</h1>
+  <div class="card row"><button data-a="new">+ New car</button><label class="file" style="color:#fff;font-size:15px">Import cars<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
+  ${S.cars.map((c,i)=>{const r=calc(c);return `<div class="card" data-a="open" data-i="${i}"><h2>${esc(c.title||'New car')}</h2><div class="mut">${esc([c.nr,c.reg,c.km,c.ends&&'ends '+c.ends].filter(Boolean).join(' · '))}</div><div class="verdict ${r.cls}" style="font-size:15px;margin:8px 0 0">${r.text}</div></div>`}).join('')||'<p class="mut">No cars yet. Add one, or import the file saved by the PC scanner.</p>'}
+  <details class="card"><summary>My costs and profit</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
+  imp.onchange=async e=>{
+    try{
+      const d=JSON.parse(await e.target.files[0].text());
+      for(const c of (Array.isArray(d)?d:d.cars)){const i=S.cars.findIndex(x=>x.nr&&x.nr===c.nr);const car=make(c);i<0?S.cars.push(car):S.cars[i]=car}
+      save();list();
+    }catch(err){alert('That file could not be read.')}
+  };
+}
+const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(n(S.set.other))} − profit ${eur(n(S.set.profit))}</div>`};
+
+function show(i){
+  open=i;const c=S.cars[i];
+  app.innerHTML=`<p><button class="alt" data-a="back">‹ Cars</button></p>
+  <div class="card" id="verdict">${verdictHtml(c)}</div>
+  <div class="card"><h2>Car</h2><div class="grid">
+  ${field('title','Make and model',c.title,'wide')}${field('search','Short search name (e.g. Golf 7)',c.search,'wide')}
+  ${field('reg','Registration',c.reg)}${field('km','Mileage',c.km)}${field('nr','CarTV number',c.nr)}${field('ends','Auction ends',c.ends)}
+  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('paint','My paint and materials €',c.paint)}
+  </div>${c.note?`<p>${esc(c.note)}</p>`:''}</div>
+  <div class="card"><h2>Damage report</h2><textarea data-k="report" rows="5" placeholder="Paste the German damage report here">${esc(c.report)}</textarea>
+  <p><button data-a="detect">Find damaged parts</button></p></div>
+  <div class="card"><h2>Used parts</h2><small>Open a search, then type the price you found. 0 means you can repair the part.</small>
+  ${c.parts.map((p,j)=>`<div class="part" data-j="${j}"><div class="row"><b>${esc(p.name)}</b><button class="alt" data-a="del">Remove</button></div>
+  <div class="grid"><div><label>Price €</label><input data-p="price" inputmode="numeric" value="${esc(p.price)}"></div><div><label>Part number (optional)</label><input data-p="oem" value="${esc(p.oem)}"></div></div>
+  ${linkHtml(partLinks(p,c))}</div>`).join('')}
+  <div class="part row"><input id="extra" placeholder="Other part"><button data-a="add">Add</button></div></div>
+  <div class="card"><h2>Sale price</h2>${field('sale','What I can sell it for €',c.sale)}<small>Compare similar cars with the same year and mileage.</small>${linkHtml(saleLinks(c))}</div>
+  <p><button class="alt" data-a="remove">Delete this car</button></p>`;
+}
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,c=S.cars[open],j=+b.closest('[data-j]')?.dataset.j;
+  if(a==='new'){S.cars.unshift(make({}));save();show(0)}
+  else if(a==='open')show(+b.dataset.i);
+  else if(a==='back')list();
+  else if(a==='detect'){const have=new Set(c.parts.map(p=>p.id));const found=detect(c.report).filter(p=>!have.has(p.id));c.parts.push(...found);save();show(open);if(!found.length)alert('No new parts found in the report.')}
+  else if(a==='add'){const v=extra.value.trim();if(v){c.parts.push({id:'x'+Date.now(),name:v,price:'',oem:''});save();show(open)}}
+  else if(a==='del'){c.parts.splice(j,1);save();show(open)}
+  else if(a==='remove'&&confirm('Delete this car?')){S.cars.splice(open,1);save();list()}
+});
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.closest('#set')){S.set[t.dataset.k]=n(t.value);save();return}
+  if(open===null)return;
+  const c=S.cars[open];
+  if(t.dataset.k)c[t.dataset.k]=t.value;
+  else if(t.dataset.p)c.parts[+t.closest('[data-j]').dataset.j][t.dataset.p]=t.value;
+  else return;
+  save();document.getElementById('verdict').innerHTML=verdictHtml(c);
+});
+// refresh search links once a name or part number is finished
+app.addEventListener('change',e=>{if(open!==null&&['title','search'].includes(e.target.dataset.k)||e.target.dataset.p==='oem'){const y=scrollY;show(open);scrollTo(0,y)}});
+list();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
