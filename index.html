@@ -86,7 +86,7 @@ const D={
 'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
 'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
 'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
-'CarTV: value without damage':['CarTV: цена без повреждений','CarTV: vrednost brez poškodbe'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
+'CarTV price (worth before damage)':['Цена CarTV (до повреждения)','Cena CarTV (pred poškodbo)'],'Market price (you can sell it for)':['Рыночная цена (за сколько продать)','Tržna cena (za koliko prodate)'],'Best offer (do not go higher)':['Лучшая ставка (не выше)','Najboljša ponudba (ne više)'],'Profit with your bid':['Прибыль при вашей ставке','Zaslužek z vašo ponudbo'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
 'Your bid (change it on the car page)':['Ваша ставка (можно изменить)','Vaša ponudba (lahko spremenite)'],'Parts to buy (estimate)':['Купить деталей (оценка)','Deli za nakup (ocena)'],'Paint, transport, papers, reserve':['Покраска, перевозка, документы, запас','Barva, prevoz, papirji, rezerva'],
 'Selling price (estimate)':['Цена продажи (оценка)','Prodajna cena (ocena)'],'Profit (estimate)':['Прибыль (оценка)','Zaslužek (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
 'Profit':['Прибыль','Zaslužek'],'Total you spend':['Всего потратите','Skupaj porabite'],'enter below':['введите ниже','vpišite spodaj'],
@@ -156,15 +156,16 @@ function calc(c){
 const money=v=>(v<0?'−':'')+eur(Math.abs(v));
 const row=(label,value)=>`<tr><td>${T(label)}</td><td><b>${value}</b></td></tr>`;
 const headline=(r,c)=>`<div class="verdict ${r.cls}"><table>
-${n(c.value)?row('CarTV: value without damage',eur(n(c.value))):''}
+${n(c.value)?row('CarTV price (worth before damage)',eur(n(c.value))):''}
+${row('Market price (you can sell it for)',r.sale?eur(r.sale):T('enter below'))}
+${r.sale?row('Best offer (do not go higher)',eur(Math.max(0,r.max))):''}
 ${n(c.repair)?row('CarTV: repair cost',eur(n(c.repair))):''}
 ${row('CarTV: minimum bid',n(c.minBid)?eur(n(c.minBid)):T('none shown'))}
 ${row('Your bid (change it on the car page)',r.buy?eur(r.buy):T('enter below'))}
 ${row('Parts to buy (estimate)',eur(r.parts))}
 ${c.parts.length?`<tr><td colspan="2" style="text-align:left;border:0;padding-top:0"><small style="color:inherit">${c.parts.map(p=>esc(T(p.name))+(p.price===''?'':' '+eur(n(p.price)))).join(' · ')}</small></td></tr>`:''}
 ${row('Paint, transport, papers, reserve',eur(r.paint+r.other+r.reserve))}
-${row('Selling price (estimate)',r.sale?eur(r.sale):T('enter below'))}
-${r.profit===null?'':row('Profit (estimate)',money(r.profit))}</table></div>`;
+${r.profit===null?'':row('Profit with your bid',money(r.profit))}</table></div>`;
 
 let open=null;
 const app=document.getElementById('app');
