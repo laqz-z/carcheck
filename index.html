@@ -86,7 +86,7 @@ const D={
 'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
 'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
 'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
-'CarTV price (worth before damage)':['Цена CarTV (до повреждения)','Cena CarTV (pred poškodbo)'],'Market price (you can sell it for)':['Рыночная цена (за сколько продать)','Tržna cena (za koliko prodate)'],'Best offer (do not go higher)':['Лучшая ставка (не выше)','Najboljša ponudba (ne više)'],'Profit with your bid':['Прибыль при вашей ставке','Zaslužek z vašo ponudbo'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
+'CarTV price (worth before damage)':['Цена CarTV (до повреждения)','Cena CarTV (pred poškodbo)'],'Market price (you can sell it for)':['Рыночная цена (за сколько продать)','Tržna cena (za koliko prodate)'],'Best offer (do not go higher)':['Лучшая ставка (не выше)','Najboljša ponudba (ne više)'],'Not worth it, would lose money':['Невыгодно, будет убыток','Se ne splača, izguba'],'Profit with your bid':['Прибыль при вашей ставке','Zaslužek z vašo ponudbo'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
 'Your bid (change it on the car page)':['Ваша ставка (можно изменить)','Vaša ponudba (lahko spremenite)'],'Parts to buy (estimate)':['Купить деталей (оценка)','Deli za nakup (ocena)'],'Paint, transport, papers, reserve':['Покраска, перевозка, документы, запас','Barva, prevoz, papirji, rezerva'],
 'Selling price (estimate)':['Цена продажи (оценка)','Prodajna cena (ocena)'],'Profit (estimate)':['Прибыль (оценка)','Zaslužek (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
 'Profit':['Прибыль','Zaslužek'],'Total you spend':['Всего потратите','Skupaj porabite'],'enter below':['введите ниже','vpišite spodaj'],
@@ -174,9 +174,12 @@ const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${T(label)}</lab
 function list(){
   open=null;
   document.documentElement.lang=lang();
+  const card=(c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}</div>`;
+  const losing=S.cars.map((c,i)=>[c,i]).filter(([c])=>calc(c).cls==='bad');
   app.innerHTML=`${langBar()}<h1>CarCheck</h1>
   <div class="card row"><button data-a="new">${T('+ New car')}</button><label class="file" style="color:#fff;font-size:15px">${T('Import cars')}<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
-  ${S.cars.map((c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}</div>`).join('')||`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`}
+  ${S.cars.map((c,i)=>calc(c).cls==='bad'?'':card(c,i)).join('')||(S.cars.length?'':`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`)}
+  ${losing.length?`<details class="card"><summary>${T('Not worth it, would lose money')} (${losing.length})</summary>${losing.map(([c,i])=>card(c,i)).join('')}</details>`:''}
   <details class="card"><summary>${T('My costs and profit')}</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
   S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
   imp.onchange=async e=>{
