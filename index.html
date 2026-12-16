@@ -86,16 +86,18 @@ const D={
 'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
 'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
 'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
-'Buy, damaged (estimate)':['Покупка битой (оценка)','Nakup poškodovanega (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
+'CarTV: value without damage':['CarTV: цена без повреждений','CarTV: vrednost brez poškodbe'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
+'Your bid (change it on the car page)':['Ваша ставка (можно изменить)','Vaša ponudba (lahko spremenite)'],'Parts to buy (estimate)':['Купить деталей (оценка)','Deli za nakup (ocena)'],'Paint, transport, papers, reserve':['Покраска, перевозка, документы, запас','Barva, prevoz, papirji, rezerva'],
+'Selling price (estimate)':['Цена продажи (оценка)','Prodajna cena (ocena)'],'Profit (estimate)':['Прибыль (оценка)','Zaslužek (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
 'Profit':['Прибыль','Zaslužek'],'Total you spend':['Всего потратите','Skupaj porabite'],'enter below':['введите ниже','vpišite spodaj'],
 'parts':['детали','deli'],'paint':['покраска','barva'],'hidden damage reserve':['запас на скрытые повреждения','rezerva za skrite poškodbe'],'transport, papers, taxes':['перевозка, документы, налоги','prevoz, papirji, davki'],
 'Do not bid more than':['Не ставьте больше','Ne ponudite več kot'],'to keep this profit':['чтобы получить прибыль','za zaslužek'],'Minimum bid':['Минимальная ставка','Najnižja ponudba'],
-'The buy price is a guess (expert value minus expert repair). The real auction price is not known until it ends.':['Цена покупки — предположение (оценка эксперта минус ремонт). Настоящая цена аукциона станет известна только после его окончания.','Nakupna cena je ocena (vrednost izvedenca minus popravilo). Prava dražbena cena je znana šele po koncu dražbe.'],
+'CarTV shows no price for the damaged car. "Your bid" starts as value minus repair cost: change it to what you would pay.':['CarTV не показывает цену битой машины. «Ваша ставка» сначала равна цене минус ремонт: впишите, сколько готовы платить.','CarTV ne pokaže cene poškodovanega avta. »Vaša ponudba« je najprej vrednost minus popravilo: vpišite, koliko bi plačali.'],
 'Slovenia':['Словения','Slovenija'],'Germany':['Германия','Nemčija'],'sell':['продажа','prodaja'],'invest':['вложения','vložek'],
 '‹ Cars':['‹ Машины','‹ Avti'],'All details':['Все данные','Vsi podatki'],'Numbers':['Цифры','Številke'],'Make and model':['Марка и модель','Znamka in model'],
 'Short search name (e.g. Golf 7)':['Короткое название для поиска (напр. Golf 7)','Kratko ime za iskanje (npr. Golf 7)'],'Registration':['Первая регистрация','Prva registracija'],'Mileage':['Пробег','Prevoženi km'],
 'CarTV number':['Номер CarTV','Številka CarTV'],'Auction ends':['Конец аукциона','Konec dražbe'],'Expert value €':['Стоимость по эксперту €','Vrednost po izvedencu €'],'Expert repair €':['Ремонт по эксперту €','Popravilo po izvedencu €'],
-'Minimum bid €':['Минимальная ставка €','Najnižja ponudba €'],'Other costs €':['Прочие расходы €','Drugi stroški €'],'Buy price €':['Цена покупки €','Nakupna cena €'],'My paint and materials €':['Моя краска и материалы €','Moja barva in material €'],
+'Minimum bid €':['Минимальная ставка €','Najnižja ponudba €'],'Other costs €':['Прочие расходы €','Drugi stroški €'],'Your bid €':['Ваша ставка €','Vaša ponudba €'],'My paint and materials €':['Моя краска и материалы €','Moja barva in material €'],
 'Estimated parts € (until all priced)':['Детали примерно € (пока не все цены)','Ocena delov € (dokler niso vse cene)'],'Damage report':['Отчёт о повреждениях','Poročilo o škodi'],'Paste the damage report here':['Вставьте отчёт о повреждениях','Prilepite poročilo o škodi'],
 'Find damaged parts':['Найти повреждённые детали','Poišči poškodovane dele'],'Used parts':['Б/у детали','Rabljeni deli'],'Open a search, then type the price you found. 0 means you can repair the part.':['Откройте поиск и впишите найденную цену. 0 — деталь можно отремонтировать.','Odprite iskanje in vpišite ceno. 0 pomeni, da del lahko popravite.'],
 'Remove':['Убрать','Odstrani'],'Price €':['Цена €','Cena €'],'Part number (optional)':['Номер детали (необязательно)','Številka dela (neobvezno)'],'Other part':['Другая деталь','Drug del'],'Add':['Добавить','Dodaj'],
@@ -146,17 +148,23 @@ function calc(c){
   const missing=c.parts.filter(p=>p.price==='').length, listed=c.parts.reduce((s,p)=>s+n(p.price),0);
   const parts=missing||!c.parts.length?Math.max(listed,n(c.est)):listed;
   const reserve=n(c.value)*S.set.reserve/100, other=n(c.other||S.set.other), paint=n(c.paint);
-  const invest=parts+paint+reserve+other, buy=n(c.expect)||n(c.minBid), sale=n(c.sale);
+  const invest=parts+paint+reserve+other, buy=n(c.expect)||Math.max(0,n(c.value)-n(c.repair))||n(c.minBid), sale=n(c.sale);
   const max=sale-invest-n(S.set.profit), profit=sale&&buy?sale-invest-buy:null;
   const cls=profit===null?'wait':profit>=n(S.set.profit)?'good':profit>0?'wait':'bad';
   return {parts,paint,reserve,other,invest,buy,sale,max,profit,cls};
 }
 const money=v=>(v<0?'−':'')+eur(Math.abs(v));
-const headline=r=>`<div class="verdict ${r.cls}"><table>
-<tr><td>${T('Buy, damaged (estimate)')}</td><td><b>${r.buy?eur(r.buy):T('enter below')}</b></td></tr>
-<tr><td>${T('You invest')}</td><td><b>${eur(r.invest)}</b></td></tr>
-<tr><td>${T('Usual selling price')}</td><td><b>${r.sale?eur(r.sale):T('enter below')}</b></td></tr>
-${r.profit===null?'':`<tr><td>${T('Profit')}</td><td><b>${money(r.profit)}</b></td></tr>`}</table></div>`;
+const row=(label,value)=>`<tr><td>${T(label)}</td><td><b>${value}</b></td></tr>`;
+const headline=(r,c)=>`<div class="verdict ${r.cls}"><table>
+${n(c.value)?row('CarTV: value without damage',eur(n(c.value))):''}
+${n(c.repair)?row('CarTV: repair cost',eur(n(c.repair))):''}
+${row('CarTV: minimum bid',n(c.minBid)?eur(n(c.minBid)):T('none shown'))}
+${row('Your bid (change it on the car page)',r.buy?eur(r.buy):T('enter below'))}
+${row('Parts to buy (estimate)',eur(r.parts))}
+${c.parts.length?`<tr><td colspan="2" style="text-align:left;border:0;padding-top:0"><small style="color:inherit">${c.parts.map(p=>esc(T(p.name))+(p.price===''?'':' '+eur(n(p.price)))).join(' · ')}</small></td></tr>`:''}
+${row('Paint, transport, papers, reserve',eur(r.paint+r.other+r.reserve))}
+${row('Selling price (estimate)',r.sale?eur(r.sale):T('enter below'))}
+${r.profit===null?'':row('Profit (estimate)',money(r.profit))}</table></div>`;
 
 let open=null;
 const app=document.getElementById('app');
@@ -167,7 +175,7 @@ function list(){
   document.documentElement.lang=lang();
   app.innerHTML=`${langBar()}<h1>CarCheck</h1>
   <div class="card row"><button data-a="new">${T('+ New car')}</button><label class="file" style="color:#fff;font-size:15px">${T('Import cars')}<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
-  ${S.cars.map((c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c))}</div>`).join('')||`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`}
+  ${S.cars.map((c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}</div>`).join('')||`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`}
   <details class="card"><summary>${T('My costs and profit')}</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
   S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
   imp.onchange=async e=>{
@@ -184,8 +192,8 @@ const compare=c=>{
     return `<tr><td><b>${T(name)}</b><br><small>${T('sell')} ${eur(r.sale)} · ${T('invest')} ${eur(r.invest)}</small></td><td>${T('Profit')} <b>${r.profit===null?'—':money(r.profit)}</b></td></tr>`};
   return `<table style="margin-top:10px">${row('Slovenia',{sale:c.sale,other:c.other})}${row('Germany',c.de)}</table>`;
 };
-const verdictHtml=c=>{const r=calc(c);return `${headline(r)}<div class="mut">${T('You invest')}: ${T('parts')} ${eur(r.parts)} + ${T('paint')} ${eur(r.paint)} + ${T('hidden damage reserve')} ${eur(r.reserve)} + ${T('transport, papers, taxes')} ${eur(r.other)}</div>
-<table style="margin-top:8px">${r.buy?`<tr><td>${T('Total you spend')}</td><td><b>${eur(r.buy+r.invest)}</b></td></tr>`:''}${r.sale?`<tr><td>${T('Do not bid more than')}<br><small>${T('to keep this profit')}: ${eur(n(S.set.profit))}</small></td><td><b>${eur(Math.max(0,r.max))}</b></td></tr>`:''}${n(c.minBid)?`<tr><td>${T('Minimum bid')}</td><td>${eur(n(c.minBid))}</td></tr>`:''}</table>${compare(c)}<p><small>${T('The buy price is a guess (expert value minus expert repair). The real auction price is not known until it ends.')}</small></p>`};
+const verdictHtml=c=>{const r=calc(c);return `${headline(r,c)}<div class="mut">${T('You invest')}: ${T('parts')} ${eur(r.parts)} + ${T('paint')} ${eur(r.paint)} + ${T('hidden damage reserve')} ${eur(r.reserve)} + ${T('transport, papers, taxes')} ${eur(r.other)}</div>
+<table style="margin-top:8px">${r.buy?`<tr><td>${T('Total you spend')}</td><td><b>${eur(r.buy+r.invest)}</b></td></tr>`:''}${r.sale?`<tr><td>${T('Do not bid more than')}<br><small>${T('to keep this profit')}: ${eur(n(S.set.profit))}</small></td><td><b>${eur(Math.max(0,r.max))}</b></td></tr>`:''}${n(c.minBid)?`<tr><td>${T('Minimum bid')}</td><td>${eur(n(c.minBid))}</td></tr>`:''}</table>${compare(c)}<p><small>${T('CarTV shows no price for the damaged car. "Your bid" starts as value minus repair cost: change it to what you would pay.')}</small></p>`};
 
 function show(i){
   open=i;const c=S.cars[i],l=L(c);
@@ -198,7 +206,7 @@ function show(i){
   <div class="card"><h2>${T('Numbers')}</h2><div class="grid">
   ${field('title','Make and model',c.title,'wide')}${field('search','Short search name (e.g. Golf 7)',c.search,'wide')}
   ${field('reg','Registration',c.reg)}${field('km','Mileage',c.km)}${field('nr','CarTV number',c.nr)}${field('ends','Auction ends',c.ends)}
-  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('other','Other costs €',c.other||S.set.other)}${field('expect','Buy price €',c.expect||'')}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
+  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('other','Other costs €',c.other||S.set.other)}${field('expect','Your bid €',c.expect||'')}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
   </div>${c.note?`<pre>${esc(l.note??c.note)}</pre>`:''}</div>
   <div class="card"><h2>${T('Damage report')}</h2><textarea data-k="report" rows="5" ${l.report?'readonly':''} placeholder="${T('Paste the damage report here')}">${esc(l.report??c.report)}</textarea>
   ${l.report?'':`<p><button data-a="detect">${T('Find damaged parts')}</button></p>`}</div>
@@ -254,7 +262,7 @@ app.addEventListener('input',e=>{
 // refresh search links once a name or part number is finished
 app.addEventListener('change',e=>{if(open!==null&&['title','search'].includes(e.target.dataset.k)||e.target.dataset.p==='oem'){const y=scrollY;show(open);setTimeout(()=>scrollTo(0,y),50)}});
 list();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
 </script>
 </body>
 </html>
