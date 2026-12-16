@@ -111,18 +111,19 @@ function calc(c){
   const missing=c.parts.filter(p=>p.price==='').length, parts=c.parts.reduce((s,p)=>s+n(p.price),0);
   const reserve=n(c.value)*S.set.reserve/100;
   const used=missing||!c.parts.length?Math.max(parts,n(c.est)):parts, guess=used>parts;
-  const max=n(c.sale)-used-n(c.paint)-reserve-n(S.set.other)-n(S.set.profit);
+  const max=n(c.sale)-used-n(c.paint)-reserve-n(c.other||S.set.other)-n(S.set.profit);
   let cls='wait',text;
   if(!n(c.sale))text='Add a sale price';
   else if(max<=0||(n(c.minBid)&&max<n(c.minBid))){cls='bad';text=max>0?`SKIP: max ${eur(max)} is under the minimum bid`:'SKIP: not worth it'}
+  else if(n(c.expect)&&max<n(c.expect)){text=`RISKY: only up to ${eur(max)}, may sell near ${eur(n(c.expect))}`}
   else if(missing&&!n(c.est)){text=`Up to ${eur(max)}, but ${missing} part price${missing>1?'s':''} missing`}
   else{cls='good';text=`WORTH IT up to ${eur(max)}${guess?' (parts estimated)':''}`}
-  return {parts:used,reserve,max,cls,text};
+  return {parts:used,reserve,max,cls,text,other:n(c.other||S.set.other)};
 }
 
 let open=null;
 const app=document.getElementById('app');
-const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${label}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve/.test(k)?'inputmode="numeric"':''}></div>`;
+const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${label}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve|est|expect/.test(k)?'inputmode="numeric"':''}></div>`;
 
 function list(){
   open=null;
@@ -139,7 +140,7 @@ function list(){
     }catch(err){alert('Import failed: '+(err?.message||err))}
   };
 }
-const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(n(S.set.other))} − profit ${eur(n(S.set.profit))}</div>`};
+const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(r.other)} − profit ${eur(n(S.set.profit))}</div>${n(c.sale)?`<table style="margin-top:8px"><tr><td>Break-even bid (no profit)</td><td><b>${eur(r.max+n(S.set.profit))}</b></td></tr>${n(c.expect)?`<tr><td>Profit if you win at ${eur(n(c.expect))}<br><small>expert value minus expert repair, a rough guess of the auction price</small></td><td><b>${eur(r.max+n(S.set.profit)-n(c.expect))}</b></td></tr>`:''}</table>`:''}`};
 
 function show(i){
   open=i;const c=S.cars[i];
@@ -151,9 +152,9 @@ function show(i){
   <div class="card"><h2>Numbers</h2><div class="grid">
   ${field('title','Make and model',c.title,'wide')}${field('search','Short search name (e.g. Golf 7)',c.search,'wide')}
   ${field('reg','Registration',c.reg)}${field('km','Mileage',c.km)}${field('nr','CarTV number',c.nr)}${field('ends','Auction ends',c.ends)}
-  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
-  </div>${c.note?`<p>${esc(c.note)}</p>`:''}</div>
-  <div class="card"><h2>Damage report</h2><textarea data-k="report" rows="5" placeholder="Paste the German damage report here">${esc(c.report)}</textarea>
+  ${field('value','Expert value €',c.value)}${field('repair','Expert repair €',c.repair)}${field('minBid','Minimum bid €',c.minBid)}${field('other','Other costs €',c.other||S.set.other)}${field('expect','Likely auction price €',c.expect||'')}${field('paint','My paint and materials €',c.paint)}${field('est','Estimated parts € (until all priced)',c.est??'','wide')}
+  </div>${c.note?`<pre>${esc(c.note)}</pre>`:''}</div>
+  <div class="card"><h2>Damage report</h2><textarea data-k="report" rows="5" placeholder="Paste the damage report here">${esc(c.report)}</textarea>
   <p><button data-a="detect">Find damaged parts</button></p></div>
   <div class="card"><h2>Used parts</h2><small>Open a search, then type the price you found. 0 means you can repair the part.</small>
   ${c.parts.map((p,j)=>`<div class="part" data-j="${j}"><div class="row"><b>${esc(p.name)}</b><button class="alt" data-a="del">Remove</button></div>
@@ -170,7 +171,7 @@ async function media(c){
   if(!m||!el||S.cars[open]!==c)return;
   shots=[...m.photos,...m.docs];
   const grid=(a,from)=>`<div class="photos">${a.map((u,i)=>`<img src="${u.startsWith('data:image/')?esc(u):''}" data-a="zoom" data-i="${from+i}" loading="lazy" alt="">`).join('')}</div>`;
-  el.innerHTML=`<h2>Photos (${m.photos.length})</h2>${grid(m.photos,0)}${m.docs.length?`<h2 style="margin-top:14px">Repair calculation (${m.docs.length} pages)</h2>${grid(m.docs,m.photos.length)}`:''}`;
+  el.innerHTML=`<h2>Photos (${m.photos.length})</h2>${grid(m.photos,0)}${m.docs.length?`<h2 style="margin-top:14px">Repair calculation, original German scans (${m.docs.length})</h2>${grid(m.docs,m.photos.length)}`:''}`;
   el.hidden=false;
 }
 function view(i){
