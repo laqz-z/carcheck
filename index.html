@@ -140,7 +140,13 @@ function list(){
     }catch(err){alert('Import failed: '+(err?.message||err))}
   };
 }
-const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(r.other)} − profit ${eur(n(S.set.profit))}</div>${n(c.sale)?`<table style="margin-top:8px"><tr><td>Break-even bid (no profit)</td><td><b>${eur(r.max+n(S.set.profit))}</b></td></tr>${n(c.expect)?`<tr><td>Profit if you win at ${eur(n(c.expect))}<br><small>expert value minus expert repair, a rough guess of the auction price</small></td><td><b>${eur(r.max+n(S.set.profit)-n(c.expect))}</b></td></tr>`:''}</table>`:''}`};
+const compare=c=>{
+  if(!c.de)return '';
+  const row=(name,m)=>{const r=calc({...c,sale:m.sale,other:m.other}),be=r.max+n(S.set.profit);
+    return `<tr><td><b>${name}</b><br><small>sell ${eur(n(m.sale))}, costs ${eur(r.other)}</small></td><td>max bid <b>${eur(Math.max(0,r.max))}</b><br><small>profit ${eur(be-n(c.expect))}</small></td></tr>`};
+  return `<table style="margin-top:8px">${row('Slovenia',{sale:c.sale,other:c.other})}${row('Germany',c.de)}</table><small>Profit assumes you win at ${eur(n(c.expect))}.</small>`;
+};
+const verdictHtml=c=>{const r=calc(c);return `<div class="verdict ${r.cls}">${r.text}</div><div class="mut">Sale ${eur(n(c.sale))} − parts ${eur(r.parts)} − paint ${eur(n(c.paint))} − reserve ${eur(r.reserve)} − other ${eur(r.other)} − profit ${eur(n(S.set.profit))}</div>${n(c.sale)?`<table style="margin-top:8px"><tr><td>Break-even bid (no profit)</td><td><b>${eur(r.max+n(S.set.profit))}</b></td></tr>${n(c.expect)?`<tr><td>Profit if you win at ${eur(n(c.expect))}<br><small>expert value minus expert repair, a rough guess of the auction price</small></td><td><b>${eur(r.max+n(S.set.profit)-n(c.expect))}</b></td></tr>`:''}</table>`:''}${compare(c)}`};
 
 function show(i){
   open=i;const c=S.cars[i];
