@@ -86,7 +86,7 @@ const D={
 'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
 'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
 'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
-'CarTV price (worth before damage)':['Цена CarTV (до повреждения)','Cena CarTV (pred poškodbo)'],'Market price (you can sell it for)':['Рыночная цена (за сколько продать)','Tržna cena (za koliko prodate)'],'Best offer (do not go higher)':['Лучшая ставка (не выше)','Najboljša ponudba (ne više)'],'Not worth it, would lose money':['Невыгодно, будет убыток','Se ne splača, izguba'],'Profit with your bid':['Прибыль при вашей ставке','Zaslužek z vašo ponudbo'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
+'CarTV price (worth before damage)':['Цена CarTV (до повреждения)','Cena CarTV (pred poškodbo)'],'Market price (you can sell it for)':['Рыночная цена (за сколько продать)','Tržna cena (za koliko prodate)'],'Best offer (do not go higher)':['Лучшая ставка (не выше)','Najboljša ponudba (ne više)'],'Not worth it, would lose money':['Невыгодно, будет убыток','Se ne splača, izguba'],'Sort by':['Сортировать','Razvrsti po'],'Most profit':['Самая большая прибыль','Največji zaslužek'],'Lowest profit':['Самая маленькая прибыль','Najmanjši zaslužek'],'Most popular model (most offers on the market)':['Самая популярная модель (больше всего объявлений)','Najbolj priljubljen model (največ oglasov)'],'Cheapest to buy':['Самые дешёвые','Najcenejši nakup'],'Auction ends soonest':['Скорее всего заканчивается','Dražba se konča najprej'],'Only cars at or above my minimum profit':['Только с моей минимальной прибылью','Samo z mojim najmanjšim zaslužkom'],'See this part on eBay.de':['Эта деталь на eBay.de','Ta del na eBay.de'],'No listing for this price: my allowance.':['Без объявления: примерная сумма.','Brez oglasa: ocenjen znesek.'],'Profit with your bid':['Прибыль при вашей ставке','Zaslužek z vašo ponudbo'],'CarTV: repair cost':['CarTV: стоимость ремонта','CarTV: strošek popravila'],'CarTV: minimum bid':['CarTV: минимальная ставка','CarTV: najnižja ponudba'],'none shown':['не указана','ni navedena'],
 'Your bid (change it on the car page)':['Ваша ставка (можно изменить)','Vaša ponudba (lahko spremenite)'],'Parts to buy (estimate)':['Купить деталей (оценка)','Deli za nakup (ocena)'],'Paint, transport, papers, reserve':['Покраска, перевозка, документы, запас','Barva, prevoz, papirji, rezerva'],
 'Selling price (estimate)':['Цена продажи (оценка)','Prodajna cena (ocena)'],'Profit (estimate)':['Прибыль (оценка)','Zaslužek (ocena)'],'You invest':['Вложения','Vaš vložek'],'Usual selling price':['Обычная цена продажи','Običajna prodajna cena'],
 'Profit':['Прибыль','Zaslužek'],'Total you spend':['Всего потратите','Skupaj porabite'],'enter below':['введите ниже','vpišite spodaj'],
@@ -175,11 +175,17 @@ function list(){
   open=null;
   document.documentElement.lang=lang();
   const card=(c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt=""><h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}</div>`;
+  const sort=S.set.sort||'high', good=!!S.set.good;
+  const p=([c])=>calc(c).profit??-1e9, when=([c])=>{const m=String(c.ends||'').match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/);return m?Date.UTC(m[3],m[2]-1,m[1],m[4],m[5]):9e15};
+  const by={high:(a,b)=>p(b)-p(a),low:(a,b)=>p(a)-p(b),popular:(a,b)=>n(b[0].popular)-n(a[0].popular),ends:(a,b)=>when(a)-when(b),cheap:(a,b)=>calc(a[0]).buy-calc(b[0]).buy};
+  const shown=S.cars.map((c,i)=>[c,i]).filter(([c])=>calc(c).cls!=='bad'&&(!good||calc(c).cls==='good')).sort(by[sort]);
   app.innerHTML=`${langBar()}<h1>CarCheck</h1>
   <div class="card row"><button data-a="new">${T('+ New car')}</button><label class="file" style="color:#fff;font-size:15px">${T('Import cars')}<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
-  ${S.cars.map((c,i)=>calc(c).cls==='bad'?'':card(c,i)).join('')||(S.cars.length?'':`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`)}
+  <div class="card"><label>${T('Sort by')}</label><select id="sort">${[['high','Most profit'],['low','Lowest profit'],['popular','Most popular model (most offers on the market)'],['cheap','Cheapest to buy'],['ends','Auction ends soonest']].map(([k,v])=>`<option value="${k}" ${k===sort?'selected':''}>${T(v)}</option>`).join('')}</select><p style="margin:8px 0 0"><button data-a="good" class="${good?'':'alt'}">${T('Only cars at or above my minimum profit')}</button> <small>${shown.length}</small></p></div>
+  ${shown.map(([c,i])=>card(c,i)).join('')||(S.cars.length?'':`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`)}
   <details class="card"><summary>${T('My costs and profit')}</summary><div class="grid" id="set">${field('other','Other costs per car €',S.set.other)}${field('profit','Minimum profit €',S.set.profit)}${field('reserve','Hidden damage reserve, % of value',S.set.reserve)}</div></details>`;
   S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
+  document.getElementById('sort').onchange=e=>{S.set.sort=e.target.value;save();list()};
   imp.onchange=async e=>{
     try{
       const d=JSON.parse(await e.target.files[0].text());
@@ -215,6 +221,7 @@ function show(i){
   <div class="card"><h2>${T('Used parts')}</h2><small>${T('Open a search, then type the price you found. 0 means you can repair the part.')}</small>
   ${c.parts.map((p,j)=>`<div class="part" data-j="${j}"><div class="row"><b>${esc(T(p.name))}</b><button class="alt" data-a="del">${T('Remove')}</button></div>
   <div class="grid"><div><label>${T('Price €')}</label><input data-p="price" inputmode="numeric" value="${esc(p.price)}"></div><div><label>${T('Part number (optional)')}</label><input data-p="oem" value="${esc(p.oem)}"></div></div>
+  ${p.url?`<p style="margin:8px 0 0"><a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:var(--acc)">${T('See this part on eBay.de')} ↗</a><br><small>${esc(p.src||'')}</small></p>`:`<p><small>${T('No listing for this price: my allowance.')}</small></p>`}
   ${linkHtml(partLinks(p,c))}</div>`).join('')}
   <div class="part row"><input id="extra" placeholder="${T('Other part')}"><button data-a="add">${T('Add')}</button></div></div>
   <div class="card"><h2>${T('Sale price')}</h2>${field('sale','What I can sell it for €',c.sale)}<small>${T('Compare similar cars with the same year and mileage.')}</small>${linkHtml(saleLinks(c))}</div>
@@ -242,6 +249,7 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,c=S.cars[open],j=+b.closest('[data-j]')?.dataset.j;
   if(a==='lang'){S.set.lang=b.dataset.l;save();open===null?list():show(open)}
+  else if(a==='good'){S.set.good=!S.set.good;save();list()}
   else if(a==='new'){S.cars.unshift(make({}));save();show(0)}
   else if(a==='open')show(+b.dataset.i);
   else if(a==='zoom')view(+b.dataset.i);
