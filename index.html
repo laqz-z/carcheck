@@ -39,8 +39,8 @@ button.alt{background:var(--glass2);color:var(--acc);border:1px solid var(--edge
 .links a{font-size:13px;font-weight:500;padding:7px 12px;background:var(--glass2);border:1px solid var(--line);border-radius:999px;color:var(--acc);text-decoration:none}
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .part{border-top:1px solid var(--line);padding:14px 0}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;margin-bottom:14px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge)}
-.tabs button.alt{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;margin-bottom:14px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge)}
+.tabs button{padding:10px 6px;font-size:13px}.tabs button.alt{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.chips button{padding:8px 14px;font-size:13px}
 a.btn{display:inline-block;font-weight:600;font-size:15px;line-height:1.2;padding:11px 18px;border-radius:999px;text-decoration:none;color:var(--acc);background:var(--glass2);border:1px solid var(--line)}
 .price{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:4px 0}
@@ -109,7 +109,7 @@ const PARTS=[
 
 // interface words: English -> [Russian, Slovenian]
 const D={
-'+ New car':['+ Новая машина','+ Nov avto'],'Offers':['Объявления','Oglasi'],'All':['Все','Vsi'],'New':['Новое','Novo'],'Damaged':['Битая','Poškodovan'],'Newest found':['Сначала новые','Najnovejši'],'Price: low to high':['Цена: по возрастанию','Cena: naraščajoče'],'Price: high to low':['Цена: по убыванию','Cena: padajoče'],'Open listing':['Открыть объявление','Odpri oglas'],'No offers yet.':['Пока нет объявлений.','Še ni oglasov.'],'Auction ended':['Аукцион окончен','Dražba končana'],'Copy number and open CarTV':['Скопировать номер и открыть CarTV','Kopiraj številko in odpri CarTV'],'Paste it into Search on CarTV.':['Вставьте его в поиск на CarTV.','Prilepite jo v iskanje na CarTV.'],'Import cars':['Импорт машин','Uvozi avte'],'New car':['Новая машина','Nov avto'],'ends':['до','do'],
+'+ New car':['+ Новая машина','+ Nov avto'],'Offers':['Объявления','Oglasi'],'Special finds':['Особые находки','Posebne najdbe'],'Quick estimate':['Быстрая оценка','Hitra ocena'],'Today\'s pick':['Выбор дня','Izbor dneva'],'Daily list key':['Ключ ежедневного списка','Ključ dnevnega seznama'],'Save':['Сохранить','Shrani'],'Wrong key or no data yet.':['Неверный ключ или данных ещё нет.','Napačen ključ ali še ni podatkov.'],'Loading…':['Загрузка…','Nalaganje…'],'Daily list':['Ежедневный список','Dnevni seznam'],'Show ended cars':['Показать завершённые','Pokaži končane'],'Hide ended cars':['Скрыть завершённые','Skrij končane'],'Cars you send to Claude for analysis appear here.':['Сюда попадают машины, которые вы отправили на анализ.','Tu so avti, ki ste jih poslali v analizo.'],'All':['Все','Vsi'],'New':['Новое','Novo'],'Damaged':['Битая','Poškodovan'],'Newest found':['Сначала новые','Najnovejši'],'Price: low to high':['Цена: по возрастанию','Cena: naraščajoče'],'Price: high to low':['Цена: по убыванию','Cena: padajoče'],'Open listing':['Открыть объявление','Odpri oglas'],'No offers yet.':['Пока нет объявлений.','Še ni oglasov.'],'Auction ended':['Аукцион окончен','Dražba končana'],'Copy number and open CarTV':['Скопировать номер и открыть CarTV','Kopiraj številko in odpri CarTV'],'Paste it into Search on CarTV.':['Вставьте его в поиск на CarTV.','Prilepite jo v iskanje na CarTV.'],'Import cars':['Импорт машин','Uvozi avte'],'New car':['Новая машина','Nov avto'],'ends':['до','do'],
 'No cars yet. Add one, or import the file saved by the PC scanner.':['Машин пока нет. Добавьте вручную или импортируйте файл.','Ni še avtov. Dodajte ga ali uvozite datoteko.'],
 'My costs and profit':['Мои расходы и прибыль','Moji stroški in zaslužek'],'Other costs per car €':['Прочие расходы на машину €','Drugi stroški na avto €'],
 'Minimum profit €':['Минимальная прибыль €','Najmanjši zaslužek €'],'Hidden damage reserve, % of value':['Запас на скрытые повреждения, % стоимости','Rezerva za skrite poškodbe, % vrednosti'],
@@ -166,7 +166,7 @@ const when=ends=>{const m=String(ends||'').match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+
 const ended=c=>{const t=when(c.ends);return t!==null&&t<Date.now()};
 // CarTV has no address for a single car: copy the number, then paste it into CarTV's search
 const cartvLink=nr=>nr?`<p style="margin:10px 0 0"><a class="btn" data-a="cartv" data-nr="${esc(nr)}" href="https://websky.cartv.de/PagedList.aspx" target="_blank" rel="noopener">${T('Copy number and open CarTV')} ↗</a><br><small>${esc(nr)} · ${T('Paste it into Search on CarTV.')}</small></p>`:'';
-const tabs=()=>`<div class="tabs">${[['cars',`CarTV (${S.cars.length})`],['offers',`${T('Offers')} (${(S.offers||[]).length})`]].map(([k,v])=>`<button data-a="tab" data-t="${k}" class="${(S.set.tab||'cars')===k?'':'alt'}">${v}</button>`).join('')}</div>`;
+const tabs=()=>`<div class="tabs">${[['cars',`CarTV (${S.cars.filter(c=>!c.special&&!ended(c)).length})`],['offers',`${T('Offers')} (${(S.offers||[]).length})`],['special',`${T('Special finds')} (${S.cars.filter(c=>c.special).length})`]].map(([k,v])=>`<button data-a="tab" data-t="${k}" class="${(S.set.tab||'cars')===k?'':'alt'}">${v}</button>`).join('')}</div>`;
 function addOffers(list){
   const have=new Map((S.offers||[]).map(o=>[o.id,o]));
   for(const o of list){if(o&&o.id&&/^https:\/\//.test(o.url))have.set(o.id,{...o,added:have.get(o.id)?.added||o.added})}
@@ -217,20 +217,70 @@ ${c.parts.length?`<tr><td colspan="2" class="parts-line"><small>${c.parts.map(p=
 ${row('Paint, transport, papers, reserve',eur(r.paint+r.other+r.reserve))}
 ${r.profit===null?'':`<tr class="profit"><td>${T('Profit with your bid')}</td><td><b>${money(r.profit)}</b></td></tr>`}</table></div>`;
 
+const DATA='https://raw.githubusercontent.com/laqz-z/carcheck/data/';
+async function decrypt(buf,pass){
+  const u=new Uint8Array(buf), km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},key,u.slice(28))));
+}
+async function getEnc(file,pass){const r=await fetch(DATA+file+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;return decrypt(await r.arrayBuffer(),pass)}
+// The daily list is replaced as a whole: yesterday's cars (and their photos) are removed.
+async function loadDaily(){
+  const pass=(S.set.key||'').trim();if(!pass)return;
+  try{
+    const d=await getEnc('daily.enc',pass), sp=await getEnc('special.enc',pass);
+    if(!d&&!sp){S.dailyStatus='bad';return}
+    if(d){
+      const mine=new Map(S.cars.filter(c=>c.daily).map(c=>[c.nr,c])), have=new Set(S.cars.filter(c=>!c.daily).map(c=>c.nr)), fresh=[];
+      for(const c of d.cars){
+        if(have.has(c.nr))continue;
+        const {cover,...info}=c;
+        if(cover&&!(await getImg(c.nr)))await putImg(c.nr,{photos:[cover],docs:[],partial:true});
+        fresh.push(mine.get(c.nr)||make(info));
+      }
+      for(const c of mine.values())if(!fresh.includes(c))delImg(c.nr);
+      S.cars=[...S.cars.filter(c=>!c.daily),...fresh];S.set.dailyDate=d.date;
+    }
+    if(sp)for(const c0 of sp.cars){
+      const {cover,...info}=c0, car=make({...info,special:true}), i=S.cars.findIndex(x=>x.nr===car.nr);
+      if(cover&&!(await getImg(car.nr)))await putImg(car.nr,{photos:[cover],docs:[],partial:true});
+      i<0?S.cars.push(car):S.cars[i]={...car,expect:S.cars[i].expect||car.expect,sale:S.cars[i].sale||car.sale,uid:S.cars[i].uid};
+    }
+    S.dailyStatus='ok';save();
+  }catch(e){S.dailyStatus='bad'}
+}
+async function fullPhotos(c){
+  const m=await getImg(c.nr);if(m&&!m.partial)return false;
+  try{const d=await getEnc('p/'+c.nr+'.enc',S.set.key.trim());if(!d)return false;await putImg(c.nr,{photos:d.photos||[],docs:d.docs||[]});return true}catch(e){return false}
+}
 let open=null;
 const app=document.getElementById('app');
 const field=(k,label,v,extra='')=>`<div class="${extra}"><label>${T(label)}</label><input data-k="${k}" value="${esc(v)}" ${/value|repair|minBid|sale|paint|other|profit|reserve|est|expect/.test(k)?'inputmode="numeric"':''}></div>`;
 
+const carCard=(c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt="">${ended(c)?`<span class="tag off">${T('Auction ended')}</span>`:''}${c.daily?`<span class="tag">${T('Today\'s pick')}</span>`:''}${c.quick?`<span class="tag" style="background:var(--waitbg);color:var(--wait)">${T('Quick estimate')}</span>`:''}<h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}${cartvLink(c.nr)}</div>`;
+const dailyBox=()=>{
+  const st=S.dailyStatus, hid=S.cars.filter(c=>!c.special&&ended(c)).length;
+  const info=S.set.key&&st==='ok'?`${T('Daily list')}: ${esc(S.set.dailyDate||'')} · ${S.cars.filter(c=>c.daily).length}`:S.set.key?(st==='bad'?T('Wrong key or no data yet.'):T('Loading…')):'';
+  return (S.set.key&&st==='ok'?'':`<div class="card"><label>${T('Daily list key')}</label><div class="row"><input id="key" value="${esc(S.set.key||'')}" autocapitalize="off" autocomplete="off" placeholder="xxxx-xxxx-xxxx"><button data-a="savekey">${T('Save')}</button></div>${info?`<small>${info}</small>`:''}</div>`)
+   +(info&&st==='ok'?`<p class="mut" style="margin:0 4px 10px">${info}</p>`:'')
+   +(hid?`<p style="margin:0 0 10px"><button data-a="ended" class="alt">${S.set.showEnded?T('Hide ended cars'):T('Show ended cars')} (${hid})</button></p>`:'');
+};
+function specialView(){
+  const l=S.cars.map((c,i)=>[c,i]).filter(([c])=>c.special);
+  app.innerHTML=`${langBar()}<h1>CarCheck</h1>${tabs()}${l.map(([c,i])=>card(c,i)).join('')||`<p class="mut">${T('Cars you send to Claude for analysis appear here.')}</p>`}`;
+  S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
+}
 function list(){
   open=null;
   document.documentElement.lang=lang();
   if(S.set.tab==='offers')return offersView();
-  const card=(c,i)=>`<div class="card" data-a="open" data-i="${i}"><img class="cover" data-cover="${i}" hidden alt="">${ended(c)?`<span class="tag off">${T('Auction ended')}</span>`:''}<h2>${esc(c.title||T('New car'))}</h2><div class="mut" style="margin-bottom:8px">${esc([c.nr,c.reg,c.km,c.ends&&T('ends')+' '+c.ends].filter(Boolean).join(' · '))}</div>${headline(calc(c),c)}${cartvLink(c.nr)}</div>`;
+  if(S.set.tab==='special')return specialView();
+  const card=carCard;
   const sort=S.set.sort||'high', good=!!S.set.good;
   const p=([c])=>calc(c).profit??-1e9, when=([c])=>{const m=String(c.ends||'').match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/);return m?Date.UTC(m[3],m[2]-1,m[1],m[4],m[5]):9e15};
   const by={high:(a,b)=>p(b)-p(a),low:(a,b)=>p(a)-p(b),popular:(a,b)=>n(b[0].popular)-n(a[0].popular),ends:(a,b)=>when(a)-when(b),cheap:(a,b)=>calc(a[0]).buy-calc(b[0]).buy};
-  const shown=S.cars.map((c,i)=>[c,i]).filter(([c])=>calc(c).cls!=='bad'&&(!good||calc(c).cls==='good')).sort((a,b)=>ended(a[0])-ended(b[0])||by[sort](a,b));
-  app.innerHTML=`${langBar()}<h1>CarCheck</h1>${tabs()}
+  const shown=S.cars.map((c,i)=>[c,i]).filter(([c])=>!c.special&&calc(c).cls!=='bad'&&(!good||calc(c).cls==='good')&&(S.set.showEnded||!ended(c))).sort((a,b)=>ended(a[0])-ended(b[0])||by[sort](a,b));
+  app.innerHTML=`${langBar()}<h1>CarCheck</h1>${tabs()}${dailyBox()}
   <div class="card row"><button data-a="new">${T('+ New car')}</button><label class="file" style="margin:0">${T('Import cars')}<input type="file" accept=".json,application/json" hidden id="imp"></label></div>
   <div class="card"><label>${T('Sort by')}</label><select id="sort">${[['high','Most profit'],['low','Lowest profit'],['popular','Most popular model (most offers on the market)'],['cheap','Cheapest to buy'],['ends','Auction ends soonest']].map(([k,v])=>`<option value="${k}" ${k===sort?'selected':''}>${T(v)}</option>`).join('')}</select><p style="margin:8px 0 0"><button data-a="good" class="${good?'':'alt'}">${T('Only cars at or above my minimum profit')}</button> <small>${shown.length}</small></p></div>
   ${shown.map(([c,i])=>card(c,i)).join('')||(S.cars.length?'':`<p class="mut">${T('No cars yet. Add one, or import the file saved by the PC scanner.')}</p>`)}
@@ -283,6 +333,7 @@ function show(i){
 }
 let shots=[];
 async function media(c){
+  if((c.daily||c.special)&&S.set.key&&await fullPhotos(c)&&S.cars[open]!==c)return;
   const m=c.nr&&await getImg(c.nr), el=document.getElementById('media');
   if(!m||!el||S.cars[open]!==c)return;
   shots=[...m.photos,...m.docs];
@@ -340,6 +391,8 @@ app.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,c=S.cars[open],j=+b.closest('[data-j]')?.dataset.j;
   if(a==='lang'){S.set.lang=b.dataset.l;save();open===null?list():show(open)}
+  else if(a==='savekey'){S.set.key=document.getElementById('key').value.trim();S.dailyStatus=undefined;save();loadDaily().then(list);list()}
+  else if(a==='ended'){S.set.showEnded=!S.set.showEnded;save();list()}
   else if(a==='tab'){S.set.tab=b.dataset.t;save();list()}
   else if(a==='group'){S.set.group=b.dataset.g;save();offersView()}
   else if(a==='cartv')navigator.clipboard?.writeText(b.dataset.nr).catch(()=>{});
@@ -366,6 +419,7 @@ app.addEventListener('input',e=>{
 // refresh search links once a name or part number is finished
 app.addEventListener('change',e=>{if(open!==null&&['title','search'].includes(e.target.dataset.k)||e.target.dataset.p==='oem'){const y=scrollY;show(open);setTimeout(()=>scrollTo(0,y),50)}});
 list();
+loadDaily().then(()=>{if(open===null)list()});
 // offers from normal sale sites, refreshed by the daily search
 fetch('offers.json',{cache:'no-cache'}).then(r=>r.ok?r.json():[]).then(l=>{addOffers(l);if(open===null)list()}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
