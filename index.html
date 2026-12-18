@@ -267,7 +267,7 @@ const dailyBox=()=>{
 };
 function specialView(){
   const l=S.cars.map((c,i)=>[c,i]).filter(([c])=>c.special);
-  app.innerHTML=`${langBar()}<h1>CarCheck</h1>${tabs()}${l.map(([c,i])=>card(c,i)).join('')||`<p class="mut">${T('Cars you send to Claude for analysis appear here.')}</p>`}`;
+  app.innerHTML=`${langBar()}<h1>CarCheck</h1>${tabs()}${l.map(([c,i])=>carCard(c,i)).join('')||`<p class="mut">${T('Cars you send to Claude for analysis appear here.')}</p>`}`;
   S.cars.forEach(async(c,i)=>{const m=c.nr&&await getImg(c.nr);const el=app.querySelector(`[data-cover="${i}"]`);if(el&&m?.photos[0]){el.src=m.photos[0];el.hidden=false}});
 }
 function list(){
