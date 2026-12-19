@@ -66,6 +66,7 @@ details summary{cursor:pointer;font-weight:600}
 #view img{max-width:100%;max-height:100%;will-change:transform;-webkit-user-drag:none;pointer-events:none}
 #view button{position:absolute;width:46px;height:46px;padding:0;border-radius:50%;font-size:24px;font-weight:400;color:#fff;background:rgba(80,80,88,.45);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.2);box-shadow:0 4px 18px rgba(0,0,0,.35)}
 #view button[hidden]{display:none}
+#view .fit{bottom:calc(env(safe-area-inset-bottom) + 10px);right:12px}
 #view .x{top:calc(env(safe-area-inset-top) + 12px);right:12px}
 #view .prev,#view .next{top:50%;margin-top:-23px}#view .prev{left:10px}#view .next{right:10px}
 #view .count{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 16px);color:#fff;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;background:rgba(80,80,88,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
@@ -252,8 +253,8 @@ async function loadDaily(){
   }catch(e){S.dailyStatus='bad'}
 }
 async function fullPhotos(c){
-  const m=await getImg(c.nr);if(m&&!m.partial)return false;
-  try{const d=await getEnc('p/'+c.nr+'.enc',S.set.key.trim());if(!d)return false;await putImg(c.nr,{photos:d.photos||[],docs:d.docs||[]});return true}catch(e){return false}
+  const m=await getImg(c.nr);if(m&&!m.partial&&m.date===S.set.dailyDate)return false;
+  try{const d=await getEnc('p/'+c.nr+'.enc',S.set.key.trim());if(!d)return false;await putImg(c.nr,{photos:d.photos||[],docs:d.docs||[],date:S.set.dailyDate});return true}catch(e){return false}
 }
 let open=null;
 const app=document.getElementById('app');
@@ -351,13 +352,13 @@ async function media(c){
 function view(start){
   if(start<0||start>=shots.length)return;
   const v=document.body.appendChild(document.createElement('div'));v.id='view';
-  v.innerHTML=`<div class="stage"><img alt=""></div><button class="x" aria-label="${T('Close')}">✕</button><button class="prev" aria-label="previous">‹</button><button class="next" aria-label="next">›</button><div class="count"></div>`;
+  v.innerHTML=`<div class="stage"><img alt=""></div><button class="x" aria-label="${T('Close')}">✕</button><button class="prev" aria-label="previous">‹</button><button class="next" aria-label="next">›</button><button class="fit" hidden aria-label="reset zoom">⤢</button><div class="count"></div>`;
   const q=x=>v.querySelector(x), stage=q('.stage'), img=q('img'), pts=new Map();
   let i=start,k=1,x=0,y=0,down=null,pinched=false,lastTap=0;
   const draw=()=>{
     const mx=Math.max(0,(img.offsetWidth*k-stage.clientWidth)/2), my=Math.max(0,(img.offsetHeight*k-stage.clientHeight)/2);
     x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));
-    img.style.transform=`translate(${x}px,${y}px) scale(${k})`;
+    img.style.transform=`translate(${x}px,${y}px) scale(${k})`;q('.fit').hidden=k<=1.02;
   };
   const go=to=>{
     if(to<0||to>=shots.length)return draw();
@@ -372,6 +373,7 @@ function view(start){
   const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowLeft')go(i-1);else if(e.key==='ArrowRight')go(i+1)};
   stage.onpointerdown=e=>{
     try{stage.setPointerCapture(e.pointerId)}catch(err){}
+    if(e.isPrimary)pts.clear();
     pts.set(e.pointerId,rel(e));
     if(pts.size===1){down=rel(e);pinched=false}else pinched=true;
   };
@@ -391,7 +393,7 @@ function view(start){
   };
   stage.onwheel=e=>{e.preventDefault();zoom(k*(e.deltaY<0?1.2:1/1.2),...rel(e))};
   v.addEventListener('gesturestart',e=>e.preventDefault());
-  q('.x').onclick=close;q('.prev').onclick=()=>go(i-1);q('.next').onclick=()=>go(i+1);
+  q('.fit').onclick=()=>{k=1;x=y=0;pts.clear();draw()};q('.x').onclick=close;q('.prev').onclick=()=>go(i-1);q('.next').onclick=()=>go(i+1);
   img.onload=draw;addEventListener('keydown',key);document.body.style.overflow='hidden';go(i);
 }
 app.addEventListener('click',e=>{
