@@ -5,27 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CarCheck">
-<meta name="theme-color" content="#090b11">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
 <title>CarCheck</title>
 <style>
-:root{color-scheme:light dark;--fg:#10131a;--mut:#5d6675;--acc:#0a6cff;--bg:#e9edf5;
---glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.62);--edge:rgba(255,255,255,.75);--line:rgba(20,30,50,.11);
---shadow:0 10px 30px rgba(30,45,80,.13),inset 0 1px 0 rgba(255,255,255,.7);
---b1:#8fb8ff;--b2:#d3a8ff;--b3:#8fe3d0;--good:#0e7a43;--goodbg:rgba(40,190,110,.17);--bad:#b3262f;--badbg:rgba(230,70,80,.16);--wait:#8a5a00;--waitbg:rgba(245,180,40,.2)}
-@media(prefers-color-scheme:dark){:root{--fg:#f1f3f8;--mut:#a3acbd;--acc:#64a8ff;--bg:#090b11;
---glass:rgba(32,37,50,.55);--glass2:rgba(255,255,255,.07);--edge:rgba(255,255,255,.11);--line:rgba(255,255,255,.09);
---shadow:0 12px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);
---b1:#1d3f8f;--b2:#4a2370;--b3:#0f5a52;--good:#5ee39b;--goodbg:rgba(40,190,110,.17);--bad:#ff8a92;--badbg:rgba(230,70,80,.18);--wait:#ffc85c;--waitbg:rgba(245,180,40,.16)}}
+:root{color-scheme:dark;--fg:#f5f5f7;--mut:#8e8e93;--acc:#0a84ff;--bg:#000;
+--glass:rgba(28,28,30,.82);--glass2:rgba(255,255,255,.07);--edge:rgba(255,255,255,.08);--line:rgba(255,255,255,.09);
+--shadow:0 8px 30px rgba(0,0,0,.6);
+--good:#30d158;--goodbg:rgba(48,209,88,.15);--bad:#ff6961;--badbg:rgba(255,69,58,.16);--wait:#ffd60a;--waitbg:rgba(255,214,10,.14)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-body{margin:0;color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 28px)}
-body::before{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;background:radial-gradient(40% 32% at 18% 16%,var(--b1),transparent 70%),radial-gradient(44% 36% at 88% 36%,var(--b2),transparent 70%),radial-gradient(48% 38% at 30% 88%,var(--b3),transparent 70%)}
+html{background:#000}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card,.tabs,h1{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+button,.file,a.btn,.card{transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s,background .2s}
+button:active{transform:scale(.96)}
+.pc{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pc li{padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.35}.pc.pro li{background:var(--goodbg);color:var(--fg);border-left:3px solid var(--good)}.pc.con li{background:var(--badbg);color:var(--fg);border-left:3px solid var(--bad)}
+.comp{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--fg);font-size:14px}.comp small{display:block}.comp b{white-space:nowrap}
+body{margin:0;background:#000;color:var(--fg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 28px)}
+body::before{display:none}
 main{max-width:640px;margin:auto}
 h1{font-size:34px;font-weight:750;letter-spacing:-.022em;margin:8px 2px 16px}
 h2{font-size:19px;font-weight:650;letter-spacing:-.012em;margin:0 0 6px}
-.card{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--edge);border-radius:24px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--edge);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
 .card[data-a=open]{cursor:pointer;transition:transform .15s ease}.card[data-a=open]:active{transform:scale(.98)}
 label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-bottom:3px}
 input,textarea,select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:13px;background:var(--glass2);color:var(--fg);outline:none}
@@ -121,7 +123,7 @@ const D={
 'Do not bid more than':['Не ставьте больше','Ne ponudite več kot'],'to keep this profit':['чтобы получить прибыль','za zaslužek'],'Minimum bid':['Минимальная ставка','Najnižja ponudba'],
 'CarTV shows no price for the damaged car. "Your bid" starts as value minus repair cost: change it to what you would pay.':['CarTV не показывает цену битой машины. «Ваша ставка» сначала равна цене минус ремонт: впишите, сколько готовы платить.','CarTV ne pokaže cene poškodovanega avta. »Vaša ponudba« je najprej vrednost minus popravilo: vpišite, koliko bi plačali.'],
 'Slovenia':['Словения','Slovenija'],'Germany':['Германия','Nemčija'],'sell':['продажа','prodaja'],'invest':['вложения','vložek'],
-'‹ Cars':['‹ Машины','‹ Avti'],'All details':['Все данные','Vsi podatki'],'Numbers':['Цифры','Številke'],'Make and model':['Марка и модель','Znamka in model'],
+'‹ Cars':['‹ Машины','‹ Avti'],'Good about this car':['Что хорошо в этой машине','Kaj je dobro pri tem avtu'],'Bad about this car':['Что плохо в этой машине','Kaj je slabo pri tem avtu'],'Market proof':['Доказательство цены рынка','Dokaz tržne cene'],'Similar cars for sale in Germany now (AutoScout24.de)':['Похожих машин в продаже в Германии сейчас (AutoScout24.de)','Podobnih avtov naprodaj v Nemčiji zdaj (AutoScout24.de)'],'Lowest':['Минимум','Najnižja'],'Middle':['Средняя','Srednja'],'Highest':['Максимум','Najvišja'],'Open the whole search on AutoScout24':['Открыть весь поиск на AutoScout24','Odpri celoten iskalnik na AutoScout24'],'All details':['Все данные','Vsi podatki'],'Numbers':['Цифры','Številke'],'Make and model':['Марка и модель','Znamka in model'],
 'Short search name (e.g. Golf 7)':['Короткое название для поиска (напр. Golf 7)','Kratko ime za iskanje (npr. Golf 7)'],'Registration':['Первая регистрация','Prva registracija'],'Mileage':['Пробег','Prevoženi km'],
 'CarTV number':['Номер CarTV','Številka CarTV'],'Auction ends':['Конец аукциона','Konec dražbe'],'Expert value €':['Стоимость по эксперту €','Vrednost po izvedencu €'],'Expert repair €':['Ремонт по эксперту €','Popravilo po izvedencu €'],
 'Minimum bid €':['Минимальная ставка €','Najnižja ponudba €'],'Other costs €':['Прочие расходы €','Drugi stroški €'],'Your bid €':['Ваша ставка €','Vaša ponudba €'],'My paint and materials €':['Моя краска и материалы €','Moja barva in material €'],
@@ -236,7 +238,7 @@ async function loadDaily(){
         if(have.has(c.nr))continue;
         const {cover,...info}=c;
         if(cover&&!(await getImg(c.nr)))await putImg(c.nr,{photos:[cover],docs:[],partial:true});
-        fresh.push(mine.get(c.nr)||make(info));
+        {const o=mine.get(c.nr);if(o){o.pros=info.pros;o.cons=info.cons;o.mkt=info.mkt;o.ends=info.ends;fresh.push(o)}else fresh.push(make(info))}
       }
       for(const c of mine.values())if(!fresh.includes(c))delImg(c.nr);
       S.cars=[...S.cars.filter(c=>!c.daily),...fresh];S.set.dailyDate=d.date;
@@ -305,11 +307,16 @@ const compare=c=>{
 const verdictHtml=c=>{const r=calc(c);return `${headline(r,c)}<div class="mut">${T('You invest')}: ${T('parts')} ${eur(r.parts)} + ${T('paint')} ${eur(r.paint)} + ${T('hidden damage reserve')} ${eur(r.reserve)} + ${T('transport, papers, taxes')} ${eur(r.other)}</div>
 <table style="margin-top:8px">${r.buy?`<tr><td>${T('Total you spend')}</td><td><b>${eur(r.buy+r.invest)}</b></td></tr>`:''}${r.sale?`<tr><td>${T('Do not bid more than')}<br><small>${T('to keep this profit')}: ${eur(n(S.set.profit))}</small></td><td><b>${eur(Math.max(0,r.max))}</b></td></tr>`:''}${n(c.minBid)?`<tr><td>${T('Minimum bid')}</td><td>${eur(n(c.minBid))}</td></tr>`:''}</table>${compare(c)}<p><small>${T('CarTV shows no price for the damaged car. "Your bid" starts as value minus repair cost: change it to what you would pay.')}</small></p>`};
 
+const lix=()=>({en:0,ru:1,sl:2}[lang()]);
+const proscons=c=>{if(!(c.pros||c.cons))return '';const k=lix(),ul=(a,cl)=>a?.length?`<ul class="pc ${cl}">${a.map(x=>`<li>${esc(x[k]||x[0])}</li>`).join('')}</ul>`:'';return `<div class="card"><h2>${T('Good about this car')}</h2>${ul(c.pros,'pro')}<h2 style="margin-top:16px">${T('Bad about this car')}</h2>${ul(c.cons,'con')}</div>`};
+const proof=c=>{const m=c.mkt;if(!m)return '';const rows=(m.comps||[]).map(x=>`<a class="comp" href="${esc(x.u)}" target="_blank" rel="noopener"><span>${esc(x.t)}<small>${esc([x.reg,x.km?x.km.toLocaleString('en')+' km':''].filter(Boolean).join(' · '))}</small></span><b>${eur(x.p)} ↗</b></a>`).join('');
+  return `<div class="card"><h2>${T('Market proof')}</h2><p class="mut" style="margin:0 0 8px">${T('Similar cars for sale in Germany now (AutoScout24.de)')}: ${m.n}. ${T('Lowest')} ${eur(m.lo)} · ${T('Middle')} ${eur(m.med)} · ${T('Highest')} ${eur(m.hi)}</p>${rows}${m.src?`<p style="margin:12px 0 0"><a class="btn" href="${esc(m.src)}" target="_blank" rel="noopener">${T('Open the whole search on AutoScout24')} ↗</a></p>`:''}</div>`};
 function show(i){
   open=i;const c=S.cars[i],l=L(c);
   app.innerHTML=`${langBar()}<p><button class="alt" data-a="back">${T('‹ Cars')}</button></p>
   <h2>${esc(c.title||T('New car'))}</h2>
   <div class="card" id="verdict">${verdictHtml(c)}</div>
+  ${proscons(c)}${proof(c)}
   ${c.nr?`<div class="card">${cartvLink(c.nr)}</div>`:''}
   <div class="card" id="media" hidden></div>
   ${(c.details||[]).length?`<div class="card"><h2>${T('All details')}</h2><table>${c.details.map(([a,b])=>`<tr><td class="mut">${esc(T(a))}</td><td>${esc(T(b==='Germany'?'Germany ':b))}</td></tr>`).join('')}</table></div>`:''}
