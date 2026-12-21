@@ -1,5 +1,137 @@
 [
 {
+"id": "mob:62730827061728",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T6.1 California 2.0 TDI 4M Ocean AHK Markise Nav",
+"price": 63480,
+"km": "42.090 km",
+"reg": "02/2023",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62730827061728"
+},
+{
+"id": "mob:62728700216800",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California Ocean 2.0 TDI DSG HUD AD StandHZG",
+"price": 67890,
+"km": "15.197 km",
+"reg": "12/2025",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62728700216800"
+},
+{
+"id": "mob:62728098078048",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California Ocean 2.0 TDI DSG",
+"price": 68900,
+"km": "",
+"reg": "new",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62728098078048"
+},
+{
+"id": "mob:460052117",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California Ocean",
+"price": 64899,
+"km": "100 km",
+"reg": "03/2026",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=460052117"
+},
+{
+"id": "mob:456046018",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California Ocean 2,0 TDI DSG LED ACC RFK AHK",
+"price": 78530,
+"km": "29.000 km",
+"reg": "05/2025",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=456046018"
+},
+{
+"id": "mob:62722624164480",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California 2.0TDi OCEAN/IQ-L./ACC/STANDHZG/AHK",
+"price": 57850,
+"km": "25.821 km",
+"reg": "04/2025",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62722624164480"
+},
+{
+"id": "mob:62719951046112",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T6.1 California Ocean Edition 4Motion DSG LED",
+"price": 53900,
+"km": "88.000 km",
+"reg": "10/2022",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62719951046112"
+},
+{
+"id": "mob:62712415992608",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California DSG Ocean FACELIFT MATRIX STANDHZ",
+"price": 83980,
+"km": "1.009 km",
+"reg": "12/2026",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62712415992608"
+},
+{
+"id": "mob:56838580807712",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California eHybrid 4Mo Ocean AHK MATRIX HuD",
+"price": 65950,
+"km": "14.410 km",
+"reg": "12/2025",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=56838580807712"
+},
+{
+"id": "mob:52088876348288",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T7 California Ocean *UPE106*DCC*AUFSTELLDACH*HUD",
+"price": 63390,
+"km": "14.239 km",
+"reg": "04/2025",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=52088876348288"
+},
+{
+"id": "mob:62545517716928",
+"source": "mobile.de",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "Volkswagen T6.1 California Ocean Edition",
+"price": 54000,
+"km": "55.000 km",
+"reg": "04/2023",
+"url": "https://suchen.mobile.de/fahrzeuge/details.html?id=62545517716928"
+},
+{
+"id": "as24:7900559b-9f9b-42d9-9810-f4e7ffcc05d3",
+"source": "AutoScout24",
+"group": "VW California Ocean",
+"added": "2026-12-21",
+"title": "VW California VW T6.1 California Ocean 2.0 TDI (204 PS) 4MOTION",
+"price": 67900,
+"km": "82.000 km",
+"reg": "09-2022",
+"url": "https://www.autoscout24.de/angebote/volkswagen-california-vw-t6-1-california-ocean-2-0-tdi-204-ps-4motion-diesel-grau-cat_ma74gr201563ge2327va3890mt10820tr480882-7900559b-9f9b-42d9-9810-f4e7ffcc05d3"
+},
+{
 "id": "mob:62415885771008",
 "source": "mobile.de",
 "group": "VW California Ocean",
