@@ -1,5 +1,60 @@
 [
  {
+  "id": "mob:56693104613696",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-26",
+  "title": "Volkswagen T7 California Ocean AHK HUD RFK 3ZK STHZ SHZ IQ",
+  "price": 54000,
+  "km": "27.700 km",
+  "reg": "05/2025",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=56693104613696"
+ },
+ {
+  "id": "mob:57775166602656",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-26",
+  "title": "Volkswagen T7 California Ocean 1.5 eTSI 4M*AHK*Stand*RFK*HuD",
+  "price": 69990,
+  "km": "20.162 km",
+  "reg": "12/2025",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=57775166602656"
+ },
+ {
+  "id": "mob:50331143229184",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-26",
+  "title": "Volkswagen T6 California Ocean 2.0 TDI DSG",
+  "price": 53290,
+  "km": "96.500 km",
+  "reg": "04/2019",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=50331143229184"
+ },
+ {
+  "id": "as24:2b5528c8-0649-4657-a0ff-ce84e7b87b07",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2026-12-26",
+  "title": "VW California T6.1 California 4Motion Ocean ,Standh,AHK,ACC",
+  "price": 59900,
+  "km": "60.500 km",
+  "reg": "03/2023",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-t6-1-california-4motion-ocean-standh-ahk-acc-diesel-weiss-cat_ma74gr201563ge2327va3890mt10820tr480882-2b5528c8-0649-4657-a0ff-ce84e7b87b07"
+ },
+ {
+  "id": "as24:7f3a8354-05d4-48ce-baf8-9fa31b7a25d5",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2026-12-26",
+  "title": "VW California DSG Ocean   Garantie 10.2028",
+  "price": 65900,
+  "km": "15.600 km",
+  "reg": "09/2023",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-dsg-ocean-garantie-10-2028-diesel-cat_ma74gr201563ge2327va3890mt10820tr480882-7f3a8354-05d4-48ce-baf8-9fa31b7a25d5"
+ },
+ {
   "id": "mob:60257158889600",
   "source": "mobile.de",
   "group": "VW California Ocean",
