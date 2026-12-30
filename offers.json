@@ -1,5 +1,137 @@
 [
  {
+  "id": "mob:413315346",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T7 California Ocean 2.0 TDI DSG NAV STNDHZG",
+  "price": 64990,
+  "km": "49.400 km",
+  "reg": "12/2024",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=413315346"
+ },
+ {
+  "id": "mob:458897046",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T7 California Ocean TDI \"Generation\",AHK,IQ Light",
+  "price": 83800,
+  "km": "",
+  "reg": "new",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=458897046"
+ },
+ {
+  "id": "mob:451126436",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T7 California Ocean 2,0l 150kW TSI DSG",
+  "price": 67960,
+  "km": "20.364 km",
+  "reg": "03/2026",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=451126436"
+ },
+ {
+  "id": "mob:458311033",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T7 California 2.0 TDI SCR Ocean",
+  "price": 75980,
+  "km": "20 km",
+  "reg": "12/2026",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=458311033"
+ },
+ {
+  "id": "mob:64204655780480",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T7 California Ocean 2.0 TSI AHK/el.Dach/09.30Gar",
+  "price": 59620,
+  "km": "9.250 km",
+  "reg": "08/2025",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=64204655780480"
+ },
+ {
+  "id": "mob:64187888904832",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T6 California T6.1 Ocean 2.0 TDI DSG Standhzg. Navi",
+  "price": 56890,
+  "km": "80.219 km",
+  "reg": "01/2023",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=64187888904832"
+ },
+ {
+  "id": "mob:64181809274784",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T6 California T6.1 2.0 TDI Ocean*STANDH*AHK*R-CAM*",
+  "price": 48990,
+  "km": "76.000 km",
+  "reg": "07/2023",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=64181809274784"
+ },
+ {
+  "id": "mob:64179472183936",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T6 California T6.1 Ocean 2.0 TDI *DCC*AHK*STANDH",
+  "price": 52990,
+  "km": "78.550 km",
+  "reg": "04/2023",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=64179472183936"
+ },
+ {
+  "id": "mob:64156436842688",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "Volkswagen T6 California T6.1 Ocean",
+  "price": 38520,
+  "km": "150.000 km",
+  "reg": "04/2020",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=64156436842688"
+ },
+ {
+  "id": "as24:d3f0ddb9-4d5c-4d40-a134-1eefeecf526b",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "VW California Ocean TDI DSG IQ-LIGHT AHK MARKISE STANDH",
+  "price": 79980,
+  "km": "1.200 km",
+  "reg": "08/2026",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-ocean-tdi-dsg-iq-light-ahk-markise-standh-diesel-weiss-cat_ma74gr201563ge2299va3890mt10820tr480882-d3f0ddb9-4d5c-4d40-a134-1eefeecf526b"
+ },
+ {
+  "id": "as24:8a9b0ee2-b299-46bb-9506-ff8cbbf6621f",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "VW California Ocean TDI DSG IQ-LIGHT AHK MARKISE STANDH",
+  "price": 79980,
+  "km": "100 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-ocean-tdi-dsg-iq-light-ahk-markise-standh-diesel-weiss-cat_ma74gr201563ge2299va3890mt10820tr480882-8a9b0ee2-b299-46bb-9506-ff8cbbf6621f"
+ },
+ {
+  "id": "as24:26b4cf70-c15d-4d5e-935d-bab9bae6b990",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2026-12-30",
+  "title": "VW California ABT Ocean 2.0 TDI DSG",
+  "price": 90990,
+  "km": "0 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-abt-ocean-2-0-tdi-dsg-diesel-weiss-cat_ma74gr201563ge2299va3890mt10820tr480882-26b4cf70-c15d-4d5e-935d-bab9bae6b990"
+ },
+ {
   "id": "mob:455704564",
   "source": "mobile.de",
   "group": "VW California Ocean",
