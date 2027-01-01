@@ -1,5 +1,104 @@
 [
  {
+  "id": "mob:59704953807968",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "Volkswagen T6 California T6.1 California Ocean 2.0 TDI 4MOTION+Markise",
+  "price": 59879,
+  "km": "83.130 km",
+  "reg": "06/2024",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=59704953807968"
+ },
+ {
+  "id": "mob:444942899",
+  "source": "mobile.de",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "Volkswagen T7 California Ocean TDI DSG LED NAVI MARKISE DCC",
+  "price": 71980,
+  "km": "1.000 km",
+  "reg": "12/2025",
+  "url": "https://suchen.mobile.de/fahrzeuge/details.html?id=444942899"
+ },
+ {
+  "id": "as24:e1efd499-85a9-4301-bc72-e0ec72e3bacb",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California 6.1 Ocean Edition 2.0 TDI 7-DSG RK PDC Klima",
+  "price": 62990,
+  "km": "37.600 km",
+  "reg": "03/2024",
+  "url": "https://www.autoscout24.de/smyle/details/e1efd499-85a9-4301-bc72-e0ec72e3bacb/"
+ },
+ {
+  "id": "as24:bb490267-2c3a-4655-9472-84471716113d",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California eHybrid 4MOTION OCEAN AHK DCC",
+  "price": 95700,
+  "km": "50 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-ehybrid-4motion-ocean-ahk-dcc-elektro-benzin-grau-cat_ma74gr201563ge2299va3890mt12484tr480882-bb490267-2c3a-4655-9472-84471716113d"
+ },
+ {
+  "id": "as24:b6b41eb7-6018-4eb6-8d9c-ec5e184a3b9e",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California eHybrid 4MOTION OCEAN GENERATION",
+  "price": 97290,
+  "km": "50 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-ehybrid-4motion-ocean-generation-elektro-benzin-braun-cat_ma74gr201563ge2299va3890mt12484tr480882-b6b41eb7-6018-4eb6-8d9c-ec5e184a3b9e"
+ },
+ {
+  "id": "as24:4563a16c-82aa-4033-bee5-ef898a0e6f00",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California TDI OCEAN GENERATION DCC AHK",
+  "price": 83290,
+  "km": "50 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-tdi-ocean-generation-dcc-ahk-diesel-rot-cat_ma74gr201563ge2299va3890mt10820tr480882-4563a16c-82aa-4033-bee5-ef898a0e6f00"
+ },
+ {
+  "id": "as24:2fa3f64d-6916-4294-8e08-2d55952c0f1e",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California eHybrid 4MOTION OCEAN DCC AHK",
+  "price": 94999,
+  "km": "50 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-ehybrid-4motion-ocean-dcc-ahk-elektro-benzin-blau-cat_ma74gr201563ge2299va3890mt12484tr480882-2fa3f64d-6916-4294-8e08-2d55952c0f1e"
+ },
+ {
+  "id": "as24:bf642721-bb75-4cdc-8783-bbe8cf2f9081",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California TDI OCEAN DCC AHK HUD NAVI",
+  "price": 82999,
+  "km": "50 km",
+  "reg": "new",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-tdi-ocean-dcc-ahk-hud-navi-diesel-grau-cat_ma74gr201563ge2299va3890mt10820tr480882-bf642721-bb75-4cdc-8783-bbe8cf2f9081"
+ },
+ {
+  "id": "as24:48cefd26-c259-4842-adbf-f3a5fe544c09",
+  "source": "AutoScout24",
+  "group": "VW California Ocean",
+  "added": "2027-01-01",
+  "title": "VW California T6 California Ocean Standhzg., AHK, DCC,ACC,LED, Dynamikfahrwerk",
+  "price": 51460,
+  "km": "74.000 km",
+  "reg": "06/2019",
+  "url": "https://www.autoscout24.de/angebote/volkswagen-california-t6-california-ocean-standhzg-ahk-dcc-acc-led-dynamikfahrwerk-diesel-gelb-cat_ma74gr201563ge2298va3890mt10820tr10865-48cefd26-c259-4842-adbf-f3a5fe544c09"
+ },
+ {
   "id": "mob:55552696277760",
   "source": "mobile.de",
   "group": "VW California Ocean",
